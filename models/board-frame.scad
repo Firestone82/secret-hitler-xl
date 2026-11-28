@@ -1,17 +1,18 @@
 // Board frame for a borderless board (Print builder > Boards > Borderless, or the Assets page).
 //
-// The frame is a tray and a lid. The paper board slides into the slot between them from the right-hand
-// end, and shows through the lid's window. Policy tiles lie on the paper inside the raised rim.
-// The lid carries the board's title and decoration in relief.
+// Each piece of the frame prints as one body, floor down: a floor, a slot for the paper board, and a rim
+// with a window on top. The paper slides into the slot from the right-hand end and shows through the
+// window. Policy tiles lie on the paper inside the raised rim. The rim carries the board's title and
+// ornaments in relief (colour them with a filament change, or with the coloured 3MF files).
 //
 // The frame comes in 2 or 3 pieces, cut on the track's dotted dividers, so it fits the print bed.
-// The pieces butt together. Two printed connector bars per joint sit in pockets in the floor and keep the
-// pieces in line, and magnets in the rims (4 x 2 mm discs, two pairs per joint) hold the joint closed,
-// so the board comes apart for the box. Each piece's lid is glued onto its tray.
+// The pieces butt together. Two printed connector bars per joint slide into pockets in the floor and
+// keep the pieces in line, and disc magnets in the joint faces (4 x 2 mm, two pairs per joint) hold the
+// joint closed, so the board comes apart for the box.
 //
 // Export one part at a time, for example:
-//   openscad -D 'board="fascist"' -D 'pieces=3' -D 'part="tray"' -D 'index=0' -o tray.stl board-frame.scad
-// part: "tray" | "lid" (one piece, laid out for printing) | "connector" (one bar) | "assembly" (preview)
+//   openscad -D 'board="fascist"' -D 'pieces=3' -D 'part="piece"' -D 'index=0' -o piece.stl board-frame.scad
+// part: "piece" (one piece, laid out for printing) | "connector" (one bar) | "assembly" (preview)
 
 use <../public/fonts/GermaniaOne-Regular.ttf>
 
@@ -21,49 +22,45 @@ $fn = 48;
 board = "fascist"; // [liberal, fascist, communist]
 
 /* [Part] */
-part = "assembly"; // [assembly, tray, lid]
+part = "assembly"; // [assembly, piece, connector]
 // Which piece, from the left (0)
 index = 0;
 // Number of pieces: 2 or 3, or 0 to pick from the bed size
 pieces = 0;
-// Bed size, mm: 195 or more gives 2 pieces, less gives 3
+// Bed size, mm: 200 or more gives 2 pieces, less gives 3
 bed = 220;
 
 /* [Fit] */
 // Extra room around the paper, mm (both sides together)
-fit = 0.8;
-// Height of the slot, mm. 1.0 takes 300 g/m² card; raise it for laminated boards.
-gap = 1.0;
+fit = 0.6;
+// Height of the slot, mm. 1.2 takes 300 g/m² card and a little sag of the bridge over the entrance.
+gap = 1.2;
 // How much of the paper's edge the rim covers, mm (the borderless boards have a 3 mm dark edge)
-cover = 3.0;
+cover = 2.0;
 
 /* [Frame] */
 // Rim widths, mm: left and right, bottom (players' side), header (title)
-side = 14;
+side = 18;
 bottom = 9;
 header = 24;
-// Tray floor and lid thickness, mm
-floor_t = 4.0;
+// Floor and rim (above the slot) thickness, mm
+floor_t = 3.0;
 lid_t = 2.4;
-// Height of the decoration and of the title, mm
+// Height of the ornaments and of the title, mm
 relief = 0.8;
 title_relief = 1.2;
 corner_r = 4;
+// Room between the ornaments and the lines around them, mm
+pad = 3;
 
 /* [Joints] */
-// Disc magnets, mm (stand on edge in the rims, axis across the joint)
+// Disc magnets, mm, pressed (or glued) into the joint faces
 magnet_d = 4;
 magnet_h = 2;
 magnet_fit = 0.25;
-// Wall between the magnet and the joint face, mm
-magnet_wall = 0.6;
 // Connector bars: two per joint, in pockets in the floor under the paper, mm
 bar = [24, 8, 2];
 bar_fit = 0.2;
-// Pegs that hold the lid on its tray (glue them)
-peg_d = 3;
-peg_h = 1.2;
-hole_fit = 0.3;
 
 // ---------------------------------------------------------------------------------------------
 
@@ -80,7 +77,7 @@ paper = paper_of(board);
 P0 = [side + fit / 2, bottom + fit / 2];               // lower-left corner of the paper
 L = paper.x + fit + 2 * side;
 W = paper.y + fit + bottom + header;
-n = pieces == 0 ? (bed >= 195 ? 2 : 3) : pieces;
+n = pieces == 0 ? (bed >= 200 ? 2 : 3) : pieces;
 seams = [for (k = cut_dividers(board, n)) P0.x + dividers_of(board)[k]];
 cuts = concat([0], seams, [L]);
 // the connector bars sit at a third and two thirds of the paper's height
@@ -104,77 +101,58 @@ module bar_pockets() {
 /** A connector bar, centred on the origin: a rounded strip. */
 module bar2d() offset(r = 1) offset(delta = -1) square([bar.x, bar.y], center = true);
 
-/** Magnet pockets on both sides of every joint: in the bottom rim and in the header. */
+/** Magnet pockets in both faces of every joint, in the bottom rim and in the header: round holes, axis across the joint. */
 module magnet_pockets() {
-  w = magnet_d + magnet_fit;
-  t = magnet_h + magnet_fit;
-  for (s = seams, side_ = [-1, 1], y = [bottom / 2, W - header / 2])
-    translate([s + side_ * (magnet_wall + t / 2) - t / 2, y - w / 2, floor_t + gap - w]) cube([t, w, w + 1]);
+  for (x = seams, y = [bottom / 2, W - header / 2], d = [-1, 1])
+    translate([x, y, (floor_t + gap + lid_t) / 2]) rotate([0, d * 90, 0]) translate([0, 0, -0.01])
+      cylinder(d = magnet_d + magnet_fit, h = magnet_h + magnet_fit + 0.01);
 }
 
-// --- pegs -----------------------------------------------------------------------------------
+// --- the body -------------------------------------------------------------------------------
 
-function avoid(x, list, d) = min([for (s = concat(list, [1e6])) abs(x - s)]) > d;
+top = floor_t + gap + lid_t;           // top face of the rim, where the ornaments start
 
-module peg_layout() {
-  step = 45;
-  nx = round((L - side) / step);
-  for (k = [0 : nx]) {
-    x = side / 2 + k * (L - side) / nx;
-    if (avoid(x, seams, 8)) for (y = [bottom / 2, W - header / 2 + 6, W - header / 2 - 6]) translate([x, y]) children();
-  }
-  for (y = [P0.y + 15, P0.y + paper.y - 15]) translate([side / 2, y]) children();
-}
-
-// --- tray -----------------------------------------------------------------------------------
-
-module tray_whole() {
+module body_whole() {
   difference() {
-    union() {
-      linear_extrude(floor_t + gap) rounded([L, W], corner_r);
-      translate([0, 0, floor_t + gap - 0.5]) linear_extrude(peg_h + 0.5) peg_layout() circle(d = peg_d);
-    }
+    linear_extrude(top) rounded([L, W], corner_r);
     // the slot, open at the right-hand end
-    translate([P0.x - fit / 2, P0.y - fit / 2, floor_t]) cube([L, paper.y + fit, gap + 1]);
+    translate([P0.x - fit / 2, P0.y - fit / 2, floor_t]) cube([L + 1, paper.y + fit, gap]);
+    // the window
+    translate([win0.x, win0.y, floor_t]) cube([win.x, win.y, top]);
+    // lead-in above the entrance, so the paper finds the slot
+    translate([L, P0.y - fit / 2, floor_t + gap]) rotate([0, 45, 0]) translate([-0.6, 0, -0.6]) cube([1.2, paper.y + fit, 1.2]);
     magnet_pockets();
     bar_pockets();
   }
 }
 
-// --- lid ------------------------------------------------------------------------------------
-
-module lid_plate() {
-  difference() {
-    linear_extrude(lid_t) rounded([L, W], corner_r);
-    translate([win0.x, win0.y, -1]) cube([win.x, win.y, lid_t + 2]);
-    translate([0, 0, -0.01]) linear_extrude(peg_h + 0.2) peg_layout() circle(d = peg_d + hole_fit);
-    // lead-in under the right-hand rim, so the paper finds the slot
-    translate([L, P0.y - 1, 0]) rotate([0, -45, 0]) translate([-0.6, 0, -0.6]) cube([1.2, paper.y + 2, 1.2]);
-  }
-}
-
 module svg(name, size) resize(size) import(str("deco/", name, ".svg"));
 
-/** Everything that stands up from the lid's top face, as 2D shapes. */
+// Free areas for the ornaments: between the line round the frame (2.7 mm in) and the bead round the window (2.4 mm out)
+rail_x = [2.7, win0.x - 2.4];                                 // left rail; the right one is mirrored
+head_y = [win0.y + win.y + 2.4, W - 2.7];                     // header
+hy = (head_y[0] + head_y[1]) / 2;
+plaque = [board == "communist" ? 128 : 104, head_y[1] - head_y[0] - 2 * 1.5];
+
+/** Everything that stands up from the rim's top face, as 2D shapes. */
 module ornaments() {
-  hy = W - header / 2;                 // middle of the header
-  plaque = [board == "communist" ? 128 : 104, header - 5];
-  flank0 = L / 2 + plaque.x / 2 + 7;   // where the flank ornament starts (right side; the left is mirrored)
-  flank = [L - side / 2 - flank0, 8];
+  flank0 = L / 2 + plaque.x / 2 + pad + 2;   // where the right flank starts; the left is mirrored
+  flank = [L - rail_x[1] - pad - flank0, 8];
   // a line around the whole frame and a bead around the window
   difference() { offset(delta = -1.5) rounded([L, W], corner_r); offset(delta = -2.7) rounded([L, W], corner_r); }
   translate(win0) difference() { offset(delta = 2.4) square(win); offset(delta = 1.4) square(win); }
   // title plaque: a double outline
   translate([L / 2 - plaque.x / 2, hy - plaque.y / 2]) difference() { rounded(plaque, 2); offset(delta = -1) rounded(plaque, 2); }
   translate([L / 2 - plaque.x / 2 + 2, hy - plaque.y / 2 + 2]) difference() { rounded(plaque - [4, 4], 1.4); offset(delta = -0.6) rounded(plaque - [4, 4], 1.4); }
-  // flanks
+  // flanks, centred in the header
   for (m = [0, 1]) translate([L / 2, 0]) mirror([m, 0]) translate([flank0 - L / 2, hy - flank.y / 2]) {
     if (deco == "liberal") mirror([1, 0]) translate([-flank.x, 0]) svg("liberal_branch", flank);
     else svg(str(deco, "_chain"), flank);
   }
-  // side rails
-  rail = [side - 6, paper.y - 16];
-  for (x = [side / 2, L - side / 2]) translate([x - rail.x / 2, P0.y + paper.y / 2 - rail.y / 2]) {
+  // side rails: centred across the rail and along the window, with `pad` all round
+  rail = [min(8, rail_x[1] - rail_x[0] - 2 * pad), win.y - 2 * pad];
+  rx = (rail_x[0] + rail_x[1]) / 2;
+  for (x = [rx, L - rx]) translate([x - rail.x / 2, win0.y + win.y / 2 - rail.y / 2]) {
     if (deco == "liberal") svg("liberal_column", rail);
     else if (deco == "fascist") svg("fascist_dagger", rail);
     else {
@@ -186,35 +164,26 @@ module ornaments() {
 }
 
 module title2d() {
-  translate([L / 2, W - header / 2]) resize([0, header - 11], auto = true)
+  translate([L / 2, hy]) resize([0, plaque.y - 7], auto = true)
     text(title_of(board), font = "Germania One", halign = "center", valign = "center");
 }
 
-module lid_whole() {
-  lid_plate();
-  translate([0, 0, lid_t - 0.01]) linear_extrude(relief + 0.01) ornaments();
-  translate([0, 0, lid_t - 0.01]) linear_extrude(title_relief + 0.01) title2d();
+module frame_whole() {
+  body_whole();
+  translate([0, 0, top - 0.01]) linear_extrude(relief + 0.01) ornaments();
+  translate([0, 0, top - 0.01]) linear_extrude(title_relief + 0.01) title2d();
 }
 
 // --- pieces ---------------------------------------------------------------------------------
 
-module tray_piece(i) intersection() { tray_whole(); translate([cuts[i], -1, -1]) cube([cuts[i + 1] - cuts[i], W + 2, 50]); }
-module lid_piece(i) intersection() { lid_whole(); translate([cuts[i], -1, -1]) cube([cuts[i + 1] - cuts[i], W + 2, 50]); }
+module piece(i) intersection() { frame_whole(); translate([cuts[i], -1, -1]) cube([cuts[i + 1] - cuts[i], W + 2, 50]); }
 
-
-if (part == "tray") {
-  translate([-cuts[index], 0, 0]) tray_piece(index);
-} else if (part == "lid") {
-  translate([-cuts[index], 0, 0]) lid_piece(index);
+if (part == "piece") {
+  translate([-cuts[index], 0, 0]) piece(index);
+} else if (part == "piece_in_place") {
+  piece(index);
 } else if (part == "connector") {
   linear_extrude(bar.z) bar2d();
-} else if (part == "tray_in_place") {
-  tray_piece(index);
-} else if (part == "lid_in_place") {
-  translate([0, 0, floor_t + gap]) lid_piece(index);
 } else if (part == "assembly") {
-  for (i = [0 : n - 1]) {
-    color("#8a8f98") tray_piece(i);
-    color("#d9dde3") translate([0, 0, floor_t + gap]) lid_piece(i);
-  }
+  for (i = [0 : n - 1]) color(i % 2 ? "#8a8f98" : "#a9aeb6") piece(i);
 }

@@ -1,76 +1,95 @@
-// President / Chancellor placard: a frame with a window on both faces. Fold the paper placard in half
-// (print side out) and slide it in: the title shows on one face, the rules on the other.
-// The same frame takes both placards. The stand holds a placard upright at the table.
+// President / Chancellor placard: a printed plate with the title on its face, a pocket for the rules card
+// on its back, and a triangle at each end that holds it up at the table, leaning back.
 //
-// part: "front" | "back" | "stand" (laid out for printing) | "assembly" (preview)
+// It prints face down: the title is the first layers on the bed, inlaid in a second colour (export the
+// "graphic" part as well and give it its own filament, or use the coloured 3MF). Printed in one colour,
+// the title is engraved instead. The triangles rise from the back while it prints, so nothing needs supports.
+//
+// The rules card is the left half of the paper placard (the rules), cut off along the dotted line,
+// 176 x 52.25 mm. It slides into the pocket from the top edge.
+//
+// part: "body" | "graphic" (both laid out for printing, together they are one placard) | "assembly"
 
-include <lib/sandwich.scad>
+$fn = 48;
 
-/* [Part] */
-part = "assembly"; // [assembly, front, back, stand]
+/* [Placard] */
+title = "president"; // [president, chancellor]
+part = "assembly"; // [assembly, body, graphic]
 
-/* [Fit] */
-// The placard folded in half, mm (the paper is 104.5 x 176)
-paper = [176, 52.25];
-// Extra room around the paper, mm (on both sides together)
-fit = 0.8;
-// Height of the slot, mm: two layers of 300 g/m² card
-gap = 1.2;
-// How much of the paper's edge the rim covers, mm
-cover = 2.5;
-// Width of the rim outside the paper, mm
-wall = 6;
-// Back and front thickness, mm
-back_t = 1.6;
-front_t = 2.0;
-peg_d = 3;
-peg_h = 1.2;
-hole_fit = 0.3;
-peg_step = 45;
+/* [Size] */
+// The face, mm: the title half of the paper placard
+face = [176, 52.25];
+// Border around the face, mm
+border = 4.3;
+// Plate thickness, mm
+plate_t = 2.4;
+// Depth of the inlaid title, mm (3 layers of 0.2 mm)
+inlay = 0.6;
 corner_r = 3;
-notch_r = 8;
+
+/* [Rules card pocket] */
+// The card, mm (the rules half of the paper placard)
+card = [176, 52.25];
+// Extra room around the card, mm (both sides together)
+fit = 0.6;
+// Height of the slot, mm
+gap = 1.0;
+// Lip over the card's edges: thickness and how far it covers the card, mm
+lip_t = 1.2;
+lip = 2.5;
 
 /* [Stand] */
-stand_len = 110;
-stand_depth = 28;
-stand_h = 12;
 // Lean of the placard, degrees from upright
-stand_tilt = 10;
-// Depth of the slot the placard stands in, mm (keep it below the rim width)
-stand_slot = 7;
-// Extra room in the slot, mm
-stand_fit = 0.5;
+lean = 15;
+// Length of the triangle's foot on the table, mm
+foot = 45;
+// How far up the plate the triangle reaches, mm
+reach = 40;
+// Thickness of each triangle, mm
+tri_t = 4;
 
-size = frame_size(paper, fit, wall);
-thick = back_t + gap + front_t;
+S = [max(face.x, card.x + fit) + 2 * border, max(face.y, card.y + fit) + 2 * border];
 
-module the_back() tray(paper, fit, wall, cover, gap, back_t, peg_d, peg_h, peg_step, [], true, notch_r, corner_r);
-module the_front() lid(paper, fit, wall, cover, front_t, peg_d, peg_h + 0.2, hole_fit, peg_step, [], notch_r, 0.6, corner_r);
+module rounded(size, r) offset(r = r) offset(delta = -r) square(size);
 
-module stand() {
-  w = thick + stand_fit;
-  e = 2; // chamfer of the top edges
+/** The title, laid out as seen from the front (from below while printing), so it is mirrored here. */
+module graphic2d() {
+  translate([S.x / 2, S.y / 2]) mirror([1, 0]) resize(face) translate([-0, 0])
+    import(str("deco/placard_", title, ".svg"), center = true);
+}
+
+module plate() linear_extrude(plate_t) rounded(S, corner_r);
+
+/** The pocket for the rules card on the back: walls on three sides and a lip over the card's edges. Open at the top. */
+module pocket() {
+  c = card + [fit, fit];
+  c0 = [(S.x - c.x) / 2, (S.y - c.y) / 2];
+  translate([0, 0, plate_t - 0.01]) difference() {
+    linear_extrude(gap + lip_t + 0.01) rounded(S, corner_r);
+    // the card
+    translate([c0.x, c0.y, -1]) cube([c.x, S.y, gap + 1.01]);
+    // the window it shows through
+    translate([c0.x + lip, c0.y + lip, -1]) cube([c.x - 2 * lip, S.y, gap + lip_t + 2]);
+  }
+}
+
+/** The stand triangles, at both ends: in the plane across the plate, from its bottom edge back to the foot. */
+module triangles() {
+  p = foot * [cos(90 - lean), sin(90 - lean)];       // the foot's far end: (up the plate, out of the back)
+  for (x = [0, S.x - tri_t])
+    translate([x + tri_t, 0, 0]) rotate([0, -90, 0])
+      linear_extrude(tri_t) polygon([[0, 0], [plate_t, reach], [p.y, p.x]]);
+}
+
+module body() {
   difference() {
-    hull() {
-      translate([e, e, 0]) cube([stand_len - 2 * e, stand_depth - 2 * e, stand_h]);
-      cube([stand_len, stand_depth, stand_h - e]);
-    }
-    // the slot, leaning back, a little in front of the middle so the stand does not tip
-    translate([-1, stand_depth * 0.42, stand_h]) rotate([-stand_tilt, 0, 0]) translate([0, -w / 2, -stand_slot]) cube([stand_len + 2, w, stand_slot + 10]);
+    union() { plate(); pocket(); triangles(); }
+    translate([0, 0, -1]) linear_extrude(inlay + 1) graphic2d();
   }
 }
 
-if (part == "back") {
-  the_back();
-} else if (part == "front") {
-  print_lid(size, front_t) the_front();
-} else if (part == "stand") {
-  stand();
-} else {
-  // the frame standing in the stand, both seen from the front
-  color("#8a8f98") translate([size.x / 2 - stand_len / 2, -stand_depth * 0.42, 0]) stand();
-  color("#e2a33b") translate([0, 0, stand_h - stand_slot + 0.3]) rotate([90 - stand_tilt, 0, 0]) translate([0, 0, -thick / 2]) {
-    the_back();
-    translate([0, 0, back_t + gap]) the_front();
-  }
-}
+module graphic() intersection() { linear_extrude(inlay) graphic2d(); plate(); }
+
+if (part == "body") body();
+else if (part == "graphic") graphic();
+else { color("#e0922a") body(); color("#3d3d3d") graphic(); }

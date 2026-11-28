@@ -39,7 +39,7 @@ The Assets page shows every card, tile, board, placard and reference card in a g
 
 ### 3D-print frames for the boards
 
-Titled and decorated frames for the Liberal, Fascist and Communist boards that the borderless boards slide into (2 or 3 pieces, joined with magnets), a frame and stand for the President and Chancellor placards, and an Election Tracker token. STL files, print settings and the OpenSCAD sources are in [models](models/README.md).
+Titled and decorated frames for the Liberal, Fascist and Communist boards that the borderless boards slide into (2 or 3 pieces, joined with magnets), standing President and Chancellor placards with the title printed in plastic and the rules card in a pocket on the back, and an Election Tracker token. STL files, print settings and the OpenSCAD sources are in [models](models/README.md).
 
 ![The Fascist board in its frame](models/render/frame-fascist.jpg)
 
