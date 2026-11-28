@@ -2,6 +2,8 @@
 
 These are printed pieces to play the printed game on: a frame for each board, standing President and Chancellor placards, and an Election Tracker token. The paper boards and the placards' rules cards slide into them, so you can swap in a worn or updated print in seconds.
 
+![A game laid out on a table with all three frames, the placards and the token](render/table.jpg)
+
 ![Fascist board in its frame, with three policies](render/frame-fascist.jpg)
 
 | Part | Files in `stl/` | Holds |
