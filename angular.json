@@ -49,6 +49,16 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "*.jpg",
+                "input": "models/render",
+                "output": "3d/render"
+              },
+              {
+                "glob": "*.zip",
+                "input": "models/dist",
+                "output": "3d"
               }
             ],
             "styles": [

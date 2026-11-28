@@ -102,10 +102,10 @@ const HERO_CARDS = ['monarchist', 'detective', 'jester', 'capitalist', 'anarchis
           </ul>
           <a routerLink="/rules">Read the XL rules</a>
         </div>
-        <div class="box soon">
-          <div class="row"><h2>3D printing</h2><span class="chip">Coming soon</span></div>
-          <p>Printable models to go with your paper copy. The files, print settings and photos will appear here once they are ready.</p>
-          <a routerLink="/3d-printing">See what is planned</a>
+        <div class="box print3d">
+          <div class="row"><h2>3D printing</h2><span class="chip">New</span></div>
+          <p>Decorated frames that the boards slide into, standing President and Chancellor placards and an Election Tracker token, ready to slice.</p>
+          <a routerLink="/3d-printing">Download the models</a>
         </div>
       </section>
 
@@ -277,10 +277,9 @@ const HERO_CARDS = ['monarchist', 'detective', 'jester', 'capitalist', 'anarchis
     .box li { margin: .35rem 0; }
     .box p { margin: 0 0 .8rem; color: var(--muted); }
     .box a { font-weight: 600; }
-    .soon { background: repeating-linear-gradient(135deg, #fff, #fff 14px, #fbf7ea 14px, #fbf7ea 28px); }
     .row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin-bottom: .4rem; }
     .row h2 { margin: 0; }
-    .soon .chip { background: var(--orange); color: #2a1206; flex: none; }
+    .print3d .chip { background: var(--orange); color: #2a1206; flex: none; }
 
     .original { display: flex; align-items: center; gap: 1.4rem; margin-top: 1.2rem; padding: 1.2rem 1.4rem; border-radius: 16px;
       background: var(--dark); color: var(--cream); }

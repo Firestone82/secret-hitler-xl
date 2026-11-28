@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # the 3D model download bundles, copied to 3d/ by the build
+      - run: python3 models/pack.py
       # relative base href: the site works under https://<user>.github.io/<repo>/ whatever the repo is called
       - run: npx ng build --configuration production --base-href ./
       - uses: actions/upload-pages-artifact@v3
