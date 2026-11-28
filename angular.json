@@ -59,6 +59,11 @@
                 "glob": "*.zip",
                 "input": "models/dist",
                 "output": "3d"
+              },
+              {
+                "glob": "*.3mf",
+                "input": "models/3mf",
+                "output": "3d/3mf"
               }
             ],
             "styles": [
