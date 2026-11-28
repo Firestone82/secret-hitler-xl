@@ -5,12 +5,13 @@
 // The lid carries the board's title and decoration in relief.
 //
 // The frame comes in 2 or 3 pieces, cut on the track's dotted dividers, so it fits the print bed.
-// The pieces join with a puzzle connector in the floor and with magnets in the rims (4 x 2 mm discs,
-// two pairs per joint), so the board comes apart for the box. Each piece's lid is glued onto its tray.
+// The pieces butt together. Two printed connector bars per joint sit in pockets in the floor and keep the
+// pieces in line, and magnets in the rims (4 x 2 mm discs, two pairs per joint) hold the joint closed,
+// so the board comes apart for the box. Each piece's lid is glued onto its tray.
 //
 // Export one part at a time, for example:
 //   openscad -D 'board="fascist"' -D 'pieces=3' -D 'part="tray"' -D 'index=0' -o tray.stl board-frame.scad
-// part: "tray" | "lid" (one piece, laid out for printing) | "assembly" (preview of the whole frame)
+// part: "tray" | "lid" (one piece, laid out for printing) | "connector" (one bar) | "assembly" (preview)
 
 use <../public/fonts/GermaniaOne-Regular.ttf>
 
@@ -25,7 +26,7 @@ part = "assembly"; // [assembly, tray, lid]
 index = 0;
 // Number of pieces: 2 or 3, or 0 to pick from the bed size
 pieces = 0;
-// Bed size, mm: 205 or more gives 2 pieces, less gives 3
+// Bed size, mm: 195 or more gives 2 pieces, less gives 3
 bed = 220;
 
 /* [Fit] */
@@ -56,8 +57,9 @@ magnet_h = 2;
 magnet_fit = 0.25;
 // Wall between the magnet and the joint face, mm
 magnet_wall = 0.6;
-// Puzzle connector: room around the tab, mm
-tab_fit = 0.2;
+// Connector bars: two per joint, in pockets in the floor under the paper, mm
+bar = [24, 8, 2];
+bar_fit = 0.2;
 // Pegs that hold the lid on its tray (glue them)
 peg_d = 3;
 peg_h = 1.2;
@@ -78,12 +80,11 @@ paper = paper_of(board);
 P0 = [side + fit / 2, bottom + fit / 2];               // lower-left corner of the paper
 L = paper.x + fit + 2 * side;
 W = paper.y + fit + bottom + header;
-n = pieces == 0 ? (bed >= 205 ? 2 : 3) : pieces;
+n = pieces == 0 ? (bed >= 195 ? 2 : 3) : pieces;
 seams = [for (k = cut_dividers(board, n)) P0.x + dividers_of(board)[k]];
 cuts = concat([0], seams, [L]);
-// The tab of each joint points into the longer piece, so the shorter one carries it
-tab_dir = [for (j = [0 : len(seams) - 1]) (cuts[j + 1] - cuts[j] >= cuts[j + 2] - cuts[j + 1]) ? -1 : 1];
-tab_y = P0.y + paper.y / 2;
+// the connector bars sit at a third and two thirds of the paper's height
+bar_ys = [P0.y + paper.y / 3, P0.y + 2 * paper.y / 3];
 deco = board == "liberal" ? "liberal" : board;          // which set of ornaments
 win0 = [P0.x + cover, P0.y + cover];
 win = [paper.x - 2 * cover, paper.y - 2 * cover];
@@ -94,30 +95,14 @@ module rounded(size, r) offset(r = r) offset(delta = -r) square(size);
 
 // --- joints ---------------------------------------------------------------------------------
 
-module tab2d() {
-  // neck and round head, pointing to +x from the joint line
-  translate([-1, -3.5]) square([7, 7]);
-  translate([9, 0]) circle(r = 5);
+/** Pockets for the connector bars, half on each side of every joint, open at the top of the floor. */
+module bar_pockets() {
+  for (x = seams, y = bar_ys)
+    translate([x, y, floor_t - bar.z - 0.1]) linear_extrude(bar.z + 1) offset(delta = bar_fit / 2) bar2d();
 }
 
-/** The floor area that belongs to piece i: its strip, plus the tabs it carries, minus the sockets for its neighbours' tabs. */
-module region(i) {
-  difference() {
-    union() {
-      translate([cuts[i], -1]) square([cuts[i + 1] - cuts[i], W + 2]);
-      for (j = [0 : len(seams) - 1]) {
-        // joint j sits between piece j and piece j + 1
-        carrier = tab_dir[j] > 0 ? j : j + 1;
-        if (carrier == i) translate([seams[j], tab_y]) mirror([tab_dir[j] > 0 ? 0 : 1, 0]) tab2d();
-      }
-    }
-    for (j = [0 : len(seams) - 1]) {
-      carrier = tab_dir[j] > 0 ? j : j + 1;
-      receiver = tab_dir[j] > 0 ? j + 1 : j;
-      if (receiver == i) translate([seams[j], tab_y]) mirror([tab_dir[j] > 0 ? 0 : 1, 0]) offset(delta = tab_fit) tab2d();
-    }
-  }
-}
+/** A connector bar, centred on the origin: a rounded strip. */
+module bar2d() offset(r = 1) offset(delta = -1) square([bar.x, bar.y], center = true);
 
 /** Magnet pockets on both sides of every joint: in the bottom rim and in the header. */
 module magnet_pockets() {
@@ -152,6 +137,7 @@ module tray_whole() {
     // the slot, open at the right-hand end
     translate([P0.x - fit / 2, P0.y - fit / 2, floor_t]) cube([L, paper.y + fit, gap + 1]);
     magnet_pockets();
+    bar_pockets();
   }
 }
 
@@ -212,16 +198,16 @@ module lid_whole() {
 
 // --- pieces ---------------------------------------------------------------------------------
 
-module tray_piece(i) intersection() { tray_whole(); translate([0, 0, -1]) linear_extrude(50) region(i); }
+module tray_piece(i) intersection() { tray_whole(); translate([cuts[i], -1, -1]) cube([cuts[i + 1] - cuts[i], W + 2, 50]); }
 module lid_piece(i) intersection() { lid_whole(); translate([cuts[i], -1, -1]) cube([cuts[i + 1] - cuts[i], W + 2, 50]); }
 
-// left edge of a piece, tabs included, so every STL starts at x = 0
-function piece_x0(i) = i == 0 ? 0 : cuts[i] - ((tab_dir[i - 1] < 0) ? 14 : 0);
 
 if (part == "tray") {
-  translate([-piece_x0(index), 0, 0]) tray_piece(index);
+  translate([-cuts[index], 0, 0]) tray_piece(index);
 } else if (part == "lid") {
   translate([-cuts[index], 0, 0]) lid_piece(index);
+} else if (part == "connector") {
+  linear_extrude(bar.z) bar2d();
 } else if (part == "tray_in_place") {
   tray_piece(index);
 } else if (part == "lid_in_place") {

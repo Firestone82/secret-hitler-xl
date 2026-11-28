@@ -37,19 +37,20 @@ The frames are 321 to 375 mm long, so they come in pieces. The joints sit on the
 
 | Set | Largest piece | For beds of |
 | --- | --- | --- |
-| `2pc` | 202 × 138 mm (tray with connector) | 205 mm and more (Prusa MK3/MK4, Ender 3, Bambu X1/P1/A1) |
-| `3pc` | 142 × 140 mm | 180 mm and more (Prusa Mini, Bambu A1 mini) |
+| `2pc` | 189 × 140 mm | 195 mm and more (Prusa MK3/MK4, Ender 3, Bambu X1/P1/A1) |
+| `3pc` | 131 × 140 mm | 180 mm and more (Prusa Mini, Bambu A1 mini) |
 
 Use one set or the other, not a mix.
 
 ### Joints
 
-![Trays with the puzzle connectors and the magnet pockets](render/frame-joints.jpg)
+![Trays with the connector bars and the magnets](render/frame-joints.jpg)
 
-The pieces lock together with a **puzzle connector** in the floor. Drop one piece onto the next from above. Then **magnets** in the rims pull the joint closed, so the board stays flat and still comes apart for the box.
+The pieces butt together with straight joints.
 
-- Magnets: **4 × 2 mm discs** (neodymium, N35 or stronger). Each joint takes 4 (two pairs), so a 2-piece frame needs 4 and a 3-piece frame needs 8.
-- The pockets are slots open at the top: stand a magnet in each one. The lid covers the slot and holds the magnet, so no glue is needed (a drop doesn't hurt).
+- **Connectors:** two small bars per joint (`board-connector.stl`, 24 × 8 × 2 mm) sit in pockets in the floor, half in each piece, and keep the pieces in line. They sit under the paper, so the board slides over them. A 2-piece frame takes 2 bars and a 3-piece frame takes 4. Print a few spares.
+- **Magnets:** two pairs of **4 × 2 mm discs** (neodymium, N35 or stronger) per joint, in the rims. They pull the joint closed, so the board stays flat and still comes apart for the box. A 2-piece frame needs 4 magnets and a 3-piece frame needs 8.
+- The magnet pockets are slots open at the top: stand a magnet in each one. The lid covers the slot and holds the magnet, so no glue is needed (a drop doesn't hurt).
 - **Check the poles before you close a lid.** Every magnet must attract the one across the joint. The easy way is to stack all your magnets, and always take the next one off the same end of the stack. Put it in with the face that pointed to the stack facing the joint on one piece, and facing away on the other.
 
 ## The paper
@@ -76,7 +77,7 @@ The placards print as usual (104.5 × 176 mm). Fold them in half along the dotte
 ## Assembly
 
 1. **Board frames:** put the magnets in the tray pockets (mind the poles, see above). Put a little super glue (CA) on the tray's pegs and rim, and press its lid on. Do this for each piece.
-2. Join the pieces: lower each one onto the puzzle tab of the one before.
+2. Join the pieces: drop the connector bars into the pockets of one piece, then lower the next piece onto them. The magnets close the joint.
 3. Slide the board in from the right-hand end. To take it out, push it with a finger through the window.
 4. **Placards:** press the front onto the back. Glue is optional.
 
@@ -84,7 +85,7 @@ The placards print as usual (104.5 × 176 mm). Fold them in half along the dotte
 
 The STLs are made from the OpenSCAD files here (OpenSCAD 2021.01 or newer). Every size is a parameter at the top of each file, and the OpenSCAD Customizer shows them as a form.
 
-- [`board-frame.scad`](board-frame.scad): `board`, `pieces` (2 or 3, or 0 to pick from `bed`), `fit` (room around the paper), `gap` (slot height), `cover` (how much of the paper the rim covers), the rim widths, the magnet size and the connector fit.
+- [`board-frame.scad`](board-frame.scad): `board`, `pieces` (2 or 3, or 0 to pick from `bed`), `fit` (room around the paper), `gap` (slot height), `cover` (how much of the paper the rim covers), the rim widths, the magnet size and the connector bar size and fit.
 - [`placard.scad`](placard.scad): the same for the placards, plus the stand's tilt and slot.
 - [`token.scad`](token.scad): diameter, height and star.
 - [`lib/sandwich.scad`](lib/sandwich.scad): the placard's tray and lid.
@@ -96,4 +97,4 @@ Export every STL again with:
 bash models/export.sh
 ```
 
-If the pegs are too tight, raise `hole_fit` (0.3 mm by default). If the puzzle connector is too tight, raise `tab_fit` (0.2 mm). If the paper sits loose, lower `fit`. For other magnets, set `magnet_d` and `magnet_h`. A disc up to 4.3 mm across fits the 5 mm rim. For larger magnets, raise `floor_t` too.
+If the pegs are too tight, raise `hole_fit` (0.3 mm by default). If the connector bars are too tight, raise `bar_fit` (0.2 mm). If the paper sits loose, lower `fit`. For other magnets, set `magnet_d` and `magnet_h`. A disc up to 4.3 mm across fits the 5 mm rim. For larger magnets, raise `floor_t` too.

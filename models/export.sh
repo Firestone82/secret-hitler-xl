@@ -13,7 +13,7 @@ scad() { # out.stl file.scad -D ...
   echo "$OUT/$out"
 }
 
-# Board frames: every board in 2 pieces (beds of 205 mm and more) and in 3 pieces (180 mm beds).
+# Board frames: every board in 2 pieces (beds of 195 mm and more) and in 3 pieces (180 mm beds).
 # Each takes a while (the ornaments), so they run in parallel.
 frame() { # board pieces index part
   local out="$OUT/board-$1-${2}pc-$4-$(($3 + 1)).stl"
@@ -33,3 +33,4 @@ for part in front back stand; do
   scad "placard-$part.stl" placard.scad -D "part=\"$part\""
 done
 scad "election-tracker-token.stl" token.scad
+scad "board-connector.stl" board-frame.scad -D 'part="connector"'
