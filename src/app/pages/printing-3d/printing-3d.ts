@@ -3,60 +3,171 @@ import { RouterLink } from '@angular/router';
 import { GithubStars } from '../../shared/github-stars';
 import { Reveal } from '../../shared/reveal';
 
-/** Placeholder until the 3D models are ready. */
+/** A download bundle, built from models/ by models/pack.py and copied to 3d/ by the site build. */
+interface Pack {
+  name: string;
+  text: string;
+  img: string;
+  file: string;
+  accent: string;
+}
+
+const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/models';
+
+/** The 3D-printable pieces: pictures, download bundles, print settings and assembly. */
 @Component({
   selector: 'app-printing-3d',
   imports: [RouterLink, GithubStars, Reveal],
   template: `
     <div class="page narrow">
-      <div class="row"><h1>3D printing</h1><span class="chip soon">Coming soon</span></div>
+      <h1>3D printing</h1>
       <p class="lead">
-        Printable models to go with your paper copy are on the way. Once they are ready, this page will hold:
+        Printed pieces to play your paper copy on: a decorated frame for each board, standing President and Chancellor placards,
+        and an Election Tracker token. The paper boards and the placards' rules cards slide in, so you can swap in a worn or
+        updated print in seconds.
       </p>
 
+      <img class="hero" src="3d/render/frame-fascist.jpg" alt="The Fascist board in its printed frame, with three policies" />
+
+      <h2 class="sec">Downloads</h2>
+      <p>
+        Each bundle holds ready-to-slice STL files and a coloured 3MF project for PrusaSlicer, Bambu Studio and Orca Slicer, where
+        the titles and ornaments are already painted for a second filament. Each frame comes as a <b>2-piece</b> set for beds of
+        210 mm and more, and a <b>3-piece</b> set for 180 mm beds (Prusa Mini, Bambu A1 mini).
+      </p>
+      <div class="packs">
+        @for (p of packs; track p.file) {
+          <a class="pack" [href]="'3d/' + p.file" download appReveal [style.--accent]="p.accent">
+            <img [src]="p.img" alt="" loading="lazy" />
+            <div class="txt">
+              <h3>{{ p.name }}</h3>
+              <p>{{ p.text }}</p>
+              <span class="btn primary">Download ZIP</span>
+            </div>
+          </a>
+        }
+      </div>
+      <a class="all" href="3d/secret-hitler-xl-3d-all.zip" download>Download everything in one ZIP</a>
+
+      <h2 class="sec">What you need</h2>
+      <div class="cols">
+        <section class="box" appReveal>
+          <h3>Printing</h3>
+          <ul>
+            <li><b>PLA or PETG</b>, 0.2 mm layers, 15 % infill, 3 perimeters.</li>
+            <li><b>No supports.</b> Every part is laid out the way it prints: frames floor down, placards face down.</li>
+            <li><b>Two colours</b> with the 3MF files, or a filament change at 6.6 mm on the frames and after the first 0.6 mm on the placards.</li>
+            <li>About 170 g of filament for a board frame and 30 g for a placard.</li>
+          </ul>
+        </section>
+        <section class="box" appReveal>
+          <h3>Parts and paper</h3>
+          <ul>
+            <li><b>4 × 2 mm disc magnets</b>: 4 for a 2-piece frame, 8 for a 3-piece frame, and a little super glue.</li>
+            <li>The <b>borderless</b> boards from the <a routerLink="/print">print builder</a>, cut on the crop marks. Thin card (200 to 300 g/m²) slides in best.</li>
+            <li>The rules half of each paper placard, cut off along the dotted line.</li>
+          </ul>
+        </section>
+      </div>
+
+      <h2 class="sec">Putting it together</h2>
+      <div class="steps">
+        <figure appReveal>
+          <img src="3d/render/frame-joints.jpg" alt="Three frame pieces upside down, with the tongues and their holes" loading="lazy" />
+          <figcaption>Each piece has two tongues on the bottom of its right-hand end, and the next piece has the holes for them.
+            Glue the magnets into the round pockets in the joint faces, so that every magnet attracts the one across the joint.
+            Then lower each piece onto the tongues of the one before it, and the magnets pull the joint closed.</figcaption>
+        </figure>
+        <figure appReveal>
+          <img src="3d/render/frame-liberal.jpg" alt="The Liberal frame with the Election Tracker token" loading="lazy" />
+          <figcaption>Slide the board in from the right-hand end. The Liberal frame has a notch in front of the Election Tracker,
+            so the token stays in full view.</figcaption>
+        </figure>
+        <figure appReveal>
+          <img src="3d/render/placard-back.jpg" alt="The backs of the placards, with the rules cards and the stand triangles" loading="lazy" />
+          <figcaption>The rules card slides into the pocket on the back of its placard from the top, and the triangles at the ends
+            hold the placard up.</figcaption>
+        </figure>
+      </div>
+
+      <h2 class="sec">Coming soon</h2>
       <div class="plan">
         @for (p of planned; track p.name) {
           <div class="item" appReveal>
             <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path [attr.d]="p.icon" /></svg></div>
-            <div><h2>{{ p.name }}</h2><p>{{ p.text }}</p></div>
+            <div><div class="row"><h3>{{ p.name }}</h3><span class="chip soon">Coming soon</span></div><p>{{ p.text }}</p></div>
           </div>
         }
       </div>
 
-      <section class="box" appReveal>
-        <h2>Until then</h2>
-        <p>The <a routerLink="/print">print builder</a> already makes everything you need to play on paper. Have a model to share or an idea
-          for one? Open an issue or a pull request on GitHub.</p>
+      <section class="box last" appReveal>
+        <h2>Change the models</h2>
+        <p>The pieces are made in OpenSCAD, and every size is a parameter: the fit of the paper, the slot height, the magnets and more.
+          The sources and the full print guide are in the <a [href]="models" target="_blank" rel="noopener">models folder on GitHub</a>.
+          Printed a set? Share a photo or an idea in an issue.</p>
         <app-github-stars size="big" />
       </section>
     </div>
   `,
   styles: `
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .5rem 0 .2rem; }
-    .soon { flex: none; background: var(--orange); color: #2a1206; }
-    h1 { font-size: 2.4rem; margin: 0; }
+    h1 { font-size: 2.4rem; margin: .5rem 0 .2rem; }
     .lead { font-size: 1.05rem; }
-    .plan { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0; }
+    .hero { display: block; width: 100%; border-radius: 14px; margin: 1rem 0 .5rem; background: #d3cbbd; }
+    .sec { font-size: 1.8rem; margin: 2rem 0 .4rem; }
+    .packs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1rem 0 .6rem; }
+    .pack { display: flex; flex-direction: column; background: #fff; border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none;
+      border-top: 5px solid var(--accent); transition: transform .15s, box-shadow .15s; }
+    .pack:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgb(0 0 0 / 12%); }
+    .pack img { width: 100%; aspect-ratio: 16 / 7; object-fit: contain; background: #d3cbbd; }
+    .pack .txt { padding: .8rem 1rem 1rem; display: flex; flex-direction: column; flex: 1; }
+    .pack h3 { margin: 0 0 .2rem; font-size: 1.35rem; }
+    .pack p { margin: 0 0 .8rem; color: var(--muted); font-size: .93rem; flex: 1; }
+    .pack .btn { align-self: flex-start; }
+    .all { font-weight: 600; }
+    .cols { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: .8rem; }
+    .box { background: #fff; border-radius: 14px; padding: 1.1rem 1.3rem 1.2rem; }
+    .box h3 { margin: 0 0 .3rem; font-size: 1.35rem; }
+    .box ul { margin: 0; padding-left: 1.2rem; }
+    .box li { margin: .35rem 0; }
+    .steps { display: grid; gap: 1rem; margin-top: .8rem; }
+    figure { margin: 0; display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; align-items: center; background: #fff; border-radius: 14px; overflow: hidden; }
+    figure img { width: 100%; height: 100%; object-fit: cover; background: #d3cbbd; }
+    figcaption { padding: 1rem 1.2rem 1rem 0; }
+    .plan { display: grid; grid-template-columns: 1fr; gap: 1rem; margin: .8rem 0 1.5rem; }
     .item { display: flex; gap: .9rem; background: #fff; border-radius: 14px; padding: 1rem 1.1rem; border: 2px dashed var(--line); }
-    .item:nth-child(2) { transition-delay: .05s; }
-    .item:nth-child(3) { transition-delay: .1s; }
-    .item:nth-child(4) { transition-delay: .15s; }
+    .item > div:last-child { flex: 1; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .soon { flex: none; background: var(--orange); color: #2a1206; }
     .ico { flex: none; width: 44px; height: 44px; border-radius: 10px; background: #ece6d3; display: grid; place-items: center; }
     .ico svg { width: 24px; height: 24px; fill: none; stroke: var(--dark); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .item h2 { margin: 0 0 .15rem; font-size: 1.3rem; }
+    .item h3 { margin: 0 0 .15rem; font-size: 1.3rem; }
     .item p { margin: 0; color: var(--muted); font-size: .93rem; }
-    .box { background: #fff; border-radius: 14px; padding: 1.1rem 1.3rem 1.3rem; }
-    .box h2 { margin: 0 0 .3rem; font-size: 1.6rem; }
-    .box p { margin: .3rem 0 1rem; }
-    @media (max-width: 640px) { .plan { grid-template-columns: 1fr; } }
+    .last h2 { margin: 0 0 .3rem; font-size: 1.6rem; }
+    .last p { margin: .3rem 0 1rem; }
+    @media (max-width: 640px) {
+      .packs, .cols { grid-template-columns: 1fr; }
+      figure { grid-template-columns: 1fr; }
+      figcaption { padding: 0 1rem 1rem; }
+    }
   `,
 })
 export class Printing3dPage {
-  /** what the page will hold once the models are ready */
+  readonly models = MODELS;
+
+  readonly packs: Pack[] = [
+    { name: 'Liberal board frame', text: 'Laurels and columns, in 2 or 3 pieces, with a notch so the Election Tracker stays in view.',
+      img: '3d/render/frame-liberal.jpg', file: 'secret-hitler-xl-3d-liberal-frame.zip', accent: 'var(--lib)' },
+    { name: 'Fascist board frame', text: 'Chains and daggers, in 2 or 3 pieces. One frame takes the 5-6, 7-8 and 9+ boards.',
+      img: '3d/render/frame-fascist.jpg', file: 'secret-hitler-xl-3d-fascist-frame.zip', accent: 'var(--fas)' },
+    { name: 'Communist board frame', text: 'Chains and wheat, in 2 or 3 pieces.',
+      img: '3d/render/frame-communist.jpg', file: 'secret-hitler-xl-3d-communist-frame.zip', accent: 'var(--com)' },
+    { name: 'Placards and token', text: 'President and Chancellor placards with the title in a second colour and a pocket for the rules card, and the Election Tracker token.',
+      img: '3d/render/placard-front.jpg', file: 'secret-hitler-xl-3d-placards-and-token.zip', accent: 'var(--orange)' },
+  ];
+
+  /** what is still on the way */
   readonly planned = [
-    { name: 'Model files', text: 'Ready-to-slice STL and 3MF files for each piece, free to download.', icon: 'M12 2l8 4.5v9L12 20l-8-4.5v-9zM12 11l8-4.5M12 11v9M12 11L4 6.5' },
-    { name: 'Print settings', text: 'Recommended layer height, infill, supports and filament colours for every part.', icon: 'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4' },
-    { name: 'Assembly notes', text: 'How the parts fit together and with the printed cards and boards.', icon: 'M14 4l6 6-10 10H4v-6zM12 6l6 6' },
-    { name: 'Photos', text: 'Pictures of the finished pieces on the table.', icon: 'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z' },
+    { name: 'Box to fit all components', text: 'A printable box that holds the frames, placards, cards and tokens for the whole game.',
+      icon: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10' },
   ];
 }

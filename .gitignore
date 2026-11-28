@@ -46,3 +46,6 @@ Thumbs.db
 
 # Python
 __pycache__/
+
+# 3D model download bundles (python3 models/pack.py)
+/models/dist
