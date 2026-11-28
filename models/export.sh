@@ -35,4 +35,4 @@ for title in president chancellor; do
   done
 done
 scad "election-tracker-token.stl" token.scad
-scad "board-connector.stl" board-frame.scad -D 'part="connector"'
+

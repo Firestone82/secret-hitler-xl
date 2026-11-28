@@ -1,5 +1,5 @@
 """Packs the STLs in models/stl/ into coloured 3MF projects in models/3mf/, one per print job:
-each board frame set (2 or 3 pieces, with its connector bars) on its own, and the two placards with the token.
+each board frame set (2 or 3 pieces) on its own, and the two placards with the token.
 
 Colours, for two filaments:
 - Board frames: the frame colour, and the title and ornaments (everything above the rim's top face)
@@ -125,8 +125,6 @@ def main() -> None:
             m = Model()
             for i in range(1, n + 1):
                 m.add(STL / f'board-{board}-{n}pc-{i}.stl', f'{board} frame {i} of {n}', COLOURS[board], 'above')
-            for k in range(2 * (n - 1)):
-                m.add(STL / 'board-connector.stl', f'connector bar {k + 1}', COLOURS[board])
             m.write(OUT / f'board-{board}-{n}pc.3mf', f'{board} board frame, {n} pieces')
     m = Model()
     for title in ('president', 'chancellor'):

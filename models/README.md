@@ -9,13 +9,12 @@ These are printed pieces to play the printed game on: a frame for each board, st
 | Liberal board frame | `board-liberal-2pc-*` or `board-liberal-3pc-*` | Liberal board (borderless), 291.9 × 106 mm |
 | Fascist board frame | `board-fascist-2pc-*` or `board-fascist-3pc-*` | any Fascist board (borderless), 345.7 × 103.9 mm. The 5-6, 7-8 and 9+ boards share one frame, so you only swap the paper. |
 | Communist board frame | `board-communist-2pc-*` or `board-communist-3pc-*` | Communist board (borderless), 345.7 × 103.9 mm |
-| Connector bar | `board-connector.stl` | two per joint between frame pieces |
 | President and Chancellor placards | `placard-<title>-body.stl` and `placard-<title>-graphic.stl` | the rules half of the paper placard, on the back |
 | Election Tracker token | `election-tracker-token.stl` | sits on the tracker rings of the Liberal board |
 
 **Coloured 3MF projects** in [`3mf/`](3mf) bundle each print job, ready for two filaments:
 
-- `board-<board>-2pc.3mf` or `-3pc.3mf`: every piece of one frame and its connector bars. The title and ornaments are painted with filament 2.
+- `board-<board>-2pc.3mf` or `-3pc.3mf`: every piece of one frame. The title and ornaments are painted with filament 2.
 - `placards-and-token.3mf`: both placards and the token. Each placard is one object of two parts, the plate and the inlaid title (filament 2).
 
 Open one in PrusaSlicer, Bambu Studio or Orca Slicer, pick your two filaments and arrange it on as many plates as it needs. The painting is stored the way these slicers save it, so it shows up as painted (multi-material) areas. Printing in one colour, just ignore filament 2.
@@ -34,26 +33,28 @@ Each frame carries its board's title in the Germania One lettering, and the boar
 - **Fascist:** chains and daggers.
 - **Communist:** chains and wheat.
 
-Each piece of a frame prints as **one body**, floor down: a floor, a slot for the paper and a rim with a window on top. The paper board slides into the slot from the right-hand end and shows through the window. The rim covers the board's 3 mm dark edge, and the policy tiles lie on the paper inside the rim. The ornaments keep 3 mm of room from the lines around them and are centred in the rails and the header.
+Each piece of a frame prints as **one body**, floor down: a floor, a slot for the paper and a rim with a window on top. The paper board slides into the slot from the right-hand end and shows through the window. The rim covers the board's 3 mm dark edge, and the policy tiles lie on the paper inside the rim. The Liberal frame has a notch in the bottom rim in front of the Election Tracker, so the whole tracker and the token on it stay in view. The ornaments keep 3 mm of room from the lines around them and are centred in the rails and the header.
 
 The slot is bridged over its entrance at the right-hand end (about 104 mm). It is 1.2 mm high, so a little sag of that bridge doesn't block the paper, and a chamfer leads the paper in.
 
 ### 2 or 3 pieces
 
-The frames are 321 to 375 mm long, so they come in pieces. The joints sit on the dotted dividers of the track, so they line up with the board's own lines.
+The frames are 329 to 382 mm long, so they come in pieces. On the Fascist and Communist frames the joints sit on the dotted dividers of the track, so they line up with the board's own lines. The Liberal frame is cut into equal pieces.
 
 | Set | Largest piece | For beds of |
 | --- | --- | --- |
-| `2pc` | 193 × 140 mm | 200 mm and more (Prusa MK3/MK4, Ender 3, Bambu X1/P1/A1) |
-| `3pc` | 135 × 140 mm | 180 mm and more (Prusa Mini, Bambu A1 mini) |
+| `2pc` | 204 × 140 mm (with its tongues) | 210 mm and more (Prusa MK3/MK4, Ender 3, Bambu X1/P1/A1) |
+| `3pc` | 147 × 140 mm (with its tongues) | 180 mm and more (Prusa Mini, Bambu A1 mini) |
 
 Use one set or the other, not a mix.
 
 ### Joints
 
+![Frame pieces upside down, with the tongues and their holes](render/frame-joints.jpg)
+
 The pieces butt together with straight joints.
 
-- **Connectors:** two small bars per joint (`board-connector.stl`, 24 × 8 × 2 mm) sit in pockets in the floor, half in each piece, and keep the pieces in line. They sit under the paper, so the board slides over them. A 2-piece frame takes 2 bars and a 3-piece frame takes 4. Print a few spares.
+- **Tongues:** each piece but the last has two tongues (12 × 8 × 1.8 mm) on the bottom of its right-hand end, printed with it on the bed. The next piece has two holes for them in its bottom, so you lower it onto them. They keep the pieces in line and sit under the floor, away from the paper.
 - **Magnets:** two pairs of **4 × 2 mm discs** (neodymium, N35 or stronger) per joint, in round pockets in the joint faces, one in the bottom rim and one in the header. They pull the joint closed, so the board stays flat and still comes apart for the box. A 2-piece frame needs 4 magnets and a 3-piece frame needs 8.
 - Press each magnet into its pocket with a drop of super glue (CA), flush with the face.
 - **Check the poles before the glue sets.** Every magnet must attract the one across the joint. The easy way is to stack all your magnets, and always take the next one off the same end of the stack. Put it in with the face that pointed to the stack facing out on one piece, and facing in on the other.
@@ -89,7 +90,7 @@ It prints face down, so the title is the first layers on the bed and comes out s
 ## Assembly
 
 1. **Board frames:** glue the magnets into the joint faces (mind the poles, see above).
-2. Join the pieces: drop the connector bars into the pockets of one piece, then lower the next piece onto them. The magnets close the joint.
+2. Join the pieces: lower each piece onto the tongues of the one on its left. The magnets close the joint.
 3. Slide the board in from the right-hand end. To take it out, push it with a finger through the window.
 4. **Placards:** slide the rules card into the back pocket from the top, and stand the placard on its triangles.
 
@@ -97,7 +98,7 @@ It prints face down, so the title is the first layers on the bed and comes out s
 
 The STLs are made from the OpenSCAD files here (OpenSCAD 2021.01 or newer). Every size is a parameter at the top of each file, and the OpenSCAD Customizer shows them as a form.
 
-- [`board-frame.scad`](board-frame.scad): `board`, `pieces` (2 or 3, or 0 to pick from `bed`), `fit` (room around the paper), `gap` (slot height), `cover` (how much of the paper the rim covers), the rim widths, the magnet size and the connector bar size and fit.
+- [`board-frame.scad`](board-frame.scad): `board`, `pieces` (2 or 3, or 0 to pick from `bed`), `fit` (room around the paper), `gap` (slot height), `cover` (how much of the paper the rim covers), the rim widths, the magnet size, the tongues (`tongue`, `tongue_fit`) and the Liberal tracker notch (`notch_x`, `notch_cover`).
 - [`placard.scad`](placard.scad): `title`, `part` (body, graphic or assembly), the face and card sizes, the pocket's `fit`, `gap` and `lip`, and the stand's `lean`, `foot`, `reach` and `tri_t`.
 - [`token.scad`](token.scad): diameter, height and star.
 - [`deco/`](deco): the ornaments and placard titles, traced from the game art (`potrace`).
@@ -107,6 +108,7 @@ Export every STL again with:
 ```sh
 bash models/export.sh
 python3 models/make_3mf.py   # the 3MF projects, from the STLs
+python3 models/pack.py       # the download bundles for the website, in models/dist/
 ```
 
-If the connector bars are too tight, raise `bar_fit` (0.2 mm). If the paper sits loose, lower `fit`. For other magnets, set `magnet_d` and `magnet_h`. The pockets sit in the middle of the 6.6 mm thick rim, so discs up to about 5 mm across fit.
+If the tongues are too tight, raise `tongue_fit` (0.3 mm). If the paper sits loose, lower `fit`. For other magnets, set `magnet_d` and `magnet_h`. The pockets sit in the middle of the 6.6 mm thick rim, so discs up to about 5 mm across fit.

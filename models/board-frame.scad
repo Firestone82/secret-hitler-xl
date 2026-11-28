@@ -5,14 +5,18 @@
 // window. Policy tiles lie on the paper inside the raised rim. The rim carries the board's title and
 // ornaments in relief (colour them with a filament change, or with the coloured 3MF files).
 //
-// The frame comes in 2 or 3 pieces, cut on the track's dotted dividers, so it fits the print bed.
-// The pieces butt together. Two printed connector bars per joint slide into pockets in the floor and
-// keep the pieces in line, and disc magnets in the joint faces (4 x 2 mm, two pairs per joint) hold the
-// joint closed, so the board comes apart for the box.
+// The frame comes in 2 or 3 pieces so it fits the print bed: the Fascist and Communist frames are cut on
+// the track's dotted dividers, the Liberal frame into equal pieces. The pieces butt together. Two
+// tongues on the bottom of each piece's right-hand face drop into holes in the bottom of the next piece
+// and keep the pieces in line, and disc magnets in the joint faces (4 x 2 mm, two pairs per joint) hold
+// the joint closed, so the board comes apart for the box.
+//
+// The Liberal frame has a notch in the bottom rim in front of the Election Tracker, so the whole tracker
+// and the token on it stay in view.
 //
 // Export one part at a time, for example:
 //   openscad -D 'board="fascist"' -D 'pieces=3' -D 'part="piece"' -D 'index=0' -o piece.stl board-frame.scad
-// part: "piece" (one piece, laid out for printing) | "connector" (one bar) | "assembly" (preview)
+// part: "piece" (one piece, laid out for printing) | "assembly" (preview)
 
 use <../public/fonts/GermaniaOne-Regular.ttf>
 
@@ -22,7 +26,7 @@ $fn = 48;
 board = "fascist"; // [liberal, fascist, communist]
 
 /* [Part] */
-part = "assembly"; // [assembly, piece, connector]
+part = "assembly"; // [assembly, piece]
 // Which piece, from the left (0)
 index = 0;
 // Number of pieces: 2 or 3, or 0 to pick from the bed size
@@ -58,9 +62,17 @@ pad = 3;
 magnet_d = 4;
 magnet_h = 2;
 magnet_fit = 0.25;
-// Connector bars: two per joint, in pockets in the floor under the paper, mm
-bar = [24, 8, 2];
-bar_fit = 0.2;
+// Tongues: two per joint, on the bottom of the floor, mm: how far each one reaches into the next piece,
+// its width and its height
+tongue = [12, 8, 1.8];
+// Room around a tongue in its hole, mm (both sides together)
+tongue_fit = 0.3;
+
+/* [Election Tracker notch] */
+// Where the notch runs along the Liberal board, measured on the paper, mm (between the tracker's brackets)
+notch_x = [34, 252];
+// How much of the paper's edge the rim still covers in the notch, mm
+notch_cover = 1.0;
 
 // ---------------------------------------------------------------------------------------------
 
@@ -68,9 +80,8 @@ bar_fit = 0.2;
 // between the track slots, measured on the paper.
 function paper_of(b) = b == "liberal" ? [291.9, 106.0] : [345.7, 103.9];
 function dividers_of(b) = b == "liberal" ? [59.5, 117.0, 174.5, 232.0] : [59.2, 115.9, 172.8, 230.0, 287.1];
-// Which dividers the joints sit on, for 2 and for 3 pieces
-function cut_dividers(b, n) =
-  b == "liberal" ? (n == 2 ? [2] : [1, 3]) : (n == 2 ? [2] : [1, 3]);
+// Which dividers the joints sit on, for 2 and for 3 pieces (the Fascist and Communist frames)
+function cut_dividers(n) = n == 2 ? [2] : [1, 3];
 function title_of(b) = b == "liberal" ? "LIBERAL" : b == "fascist" ? "FASCIST" : "COMMUNIST";
 
 paper = paper_of(board);
@@ -78,9 +89,9 @@ P0 = [side + fit / 2, bottom + fit / 2];               // lower-left corner of t
 L = paper.x + fit + 2 * side;
 W = paper.y + fit + bottom + header;
 n = pieces == 0 ? (bed >= 200 ? 2 : 3) : pieces;
-seams = [for (k = cut_dividers(board, n)) P0.x + dividers_of(board)[k]];
+seams = board == "liberal" ? [for (k = [1 : n - 1]) L * k / n] : [for (k = cut_dividers(n)) P0.x + dividers_of(board)[k]];
 cuts = concat([0], seams, [L]);
-// the connector bars sit at a third and two thirds of the paper's height
+// the tongues sit at a third and two thirds of the paper's height
 bar_ys = [P0.y + paper.y / 3, P0.y + 2 * paper.y / 3];
 deco = board == "liberal" ? "liberal" : board;          // which set of ornaments
 win0 = [P0.x + cover, P0.y + cover];
@@ -92,14 +103,22 @@ module rounded(size, r) offset(r = r) offset(delta = -r) square(size);
 
 // --- joints ---------------------------------------------------------------------------------
 
-/** Pockets for the connector bars, half on each side of every joint, open at the top of the floor. */
-module bar_pockets() {
-  for (x = seams, y = bar_ys)
-    translate([x, y, floor_t - bar.z - 0.1]) linear_extrude(bar.z + 1) offset(delta = bar_fit / 2) bar2d();
+/** A tongue in 2D, from the joint at x = 0 out to the right, with rounded outer corners. */
+module tongue2d() {
+  translate([-1, -tongue.y / 2]) offset(r = 1) offset(delta = -1) square([tongue.x + 1, tongue.y]);
 }
 
-/** A connector bar, centred on the origin: a rounded strip. */
-module bar2d() offset(r = 1) offset(delta = -1) square([bar.x, bar.y], center = true);
+/** The tongues on the right-hand face of the piece that ends at seam x, on the bed. */
+module tongues(x) {
+  for (y = bar_ys) translate([x, y, 0]) linear_extrude(tongue.z) tongue2d();
+}
+
+/** Holes for the tongues in the bottom of the piece that starts at each seam, open at the bottom and at the joint. */
+module tongue_holes() {
+  for (x = seams, y = bar_ys)
+    translate([x, y, -1]) linear_extrude(tongue.z + tongue_fit / 2 + 1)
+      intersection() { offset(delta = tongue_fit / 2) tongue2d(); translate([-0.01, -50]) square(100); }
+}
 
 /** Magnet pockets in both faces of every joint, in the bottom rim and in the header: round holes, axis across the joint. */
 module magnet_pockets() {
@@ -122,11 +141,24 @@ module body_whole() {
     // lead-in above the entrance, so the paper finds the slot
     translate([L, P0.y - fit / 2, floor_t + gap]) rotate([0, 45, 0]) translate([-0.6, 0, -0.6]) cube([1.2, paper.y + fit, 1.2]);
     magnet_pockets();
-    bar_pockets();
   }
 }
 
-module svg(name, size) resize(size) import(str("deco/", name, ".svg"));
+/** The notch in front of the Election Tracker: the rim is lowered there to the paper, with sloped sides. */
+module notch() {
+  y0 = P0.y + notch_cover;                        // the rim's new inner edge
+  z0 = floor_t + gap;                             // the top of the paper
+  x0 = P0.x + notch_x[0];
+  x1 = P0.x + notch_x[1];
+  rise = top + title_relief + 1 - z0;            // the slopes go up at 45 degrees
+  hull() {
+    translate([x0, y0, z0]) cube([x1 - x0, win0.y - y0 + 1, 0.01]);
+    translate([x0 - rise, y0 - rise, z0 + rise]) cube([x1 - x0 + 2 * rise, win0.y - y0 + 1 + rise, 0.01]);
+  }
+}
+
+/** An ornament, scaled to size, with its lower-left corner at the origin (centred on its own outline, not on the SVG page). */
+module svg(name, size) translate(size / 2) resize(size) import(str("deco/", name, ".svg"), center = true);
 
 // Free areas for the ornaments: between the line round the frame (2.7 mm in) and the bead round the window (2.4 mm out)
 rail_x = [2.7, win0.x - 2.4];                                 // left rail; the right one is mirrored
@@ -169,21 +201,29 @@ module title2d() {
 }
 
 module frame_whole() {
-  body_whole();
-  translate([0, 0, top - 0.01]) linear_extrude(relief + 0.01) ornaments();
-  translate([0, 0, top - 0.01]) linear_extrude(title_relief + 0.01) title2d();
+  difference() {
+    union() {
+      body_whole();
+      translate([0, 0, top - 0.01]) linear_extrude(relief + 0.01) ornaments();
+      translate([0, 0, top - 0.01]) linear_extrude(title_relief + 0.01) title2d();
+    }
+    if (board == "liberal") notch();
+    tongue_holes();
+  }
 }
 
 // --- pieces ---------------------------------------------------------------------------------
 
-module piece(i) intersection() { frame_whole(); translate([cuts[i], -1, -1]) cube([cuts[i + 1] - cuts[i], W + 2, 50]); }
+/** Piece i of the frame, with the tongues on its right-hand face (all but the last piece). */
+module piece(i) {
+  intersection() { frame_whole(); translate([cuts[i], -1, -1]) cube([cuts[i + 1] - cuts[i], W + 2, 50]); }
+  if (i < n - 1) tongues(cuts[i + 1]);
+}
 
 if (part == "piece") {
   translate([-cuts[index], 0, 0]) piece(index);
 } else if (part == "piece_in_place") {
   piece(index);
-} else if (part == "connector") {
-  linear_extrude(bar.z) bar2d();
 } else if (part == "assembly") {
   for (i = [0 : n - 1]) color(i % 2 ? "#8a8f98" : "#a9aeb6") piece(i);
 }
