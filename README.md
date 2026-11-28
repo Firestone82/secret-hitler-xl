@@ -37,6 +37,12 @@ The Assets page shows every card, tile, board, placard and reference card in a g
 
 ![The assets page](docs/images/assets.jpg)
 
+### 3D-print frames for the boards
+
+Frames for the Liberal, Fascist and Communist boards that the borderless boards slide into, a frame and stand for the President and Chancellor placards, and an Election Tracker token. STL files, print settings and the OpenSCAD sources are in [models](models/README.md).
+
+![The Liberal board in its frame](models/render/liberal.jpg)
+
 ## What is Secret Hitler XL?
 
 [Secret Hitler](https://www.secrethitler.com/) is a social deduction game for 5 to 10 players: Liberals against Fascists, with Hitler hidden among them. Its makers offer the base game as a free print-and-play on their website.
