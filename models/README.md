@@ -13,7 +13,7 @@ These are frames and stands to play the printed game on. There is a frame for ea
 | Placard stand | `placard-stand.stl` | a placard frame, upright |
 | Election Tracker token | `election-tracker-token.stl` | sits on the tracker rings of the Liberal board |
 
-**3MF projects** in [`3mf/`](3mf) bundle each print job: `board-<board>-2pc.3mf` or `-3pc.3mf` holds every tray and lid of one frame, and `placards-token-connectors.3mf` holds the two placard frames' parts, a stand, the token and four connector bars. Open one in Bambu Studio, PrusaSlicer or Orca Slicer and arrange it on as many plates as it needs.
+**3MF projects** in [`3mf/`](3mf) bundle each print job: `board-<board>-2pc.3mf` or `-3pc.3mf` holds every tray and lid of one frame, and `placards-token-connectors.3mf` holds one placard frame (front and back), one stand, the token and four connector bars (print it twice for both placards). Open one in Bambu Studio, PrusaSlicer or Orca Slicer and arrange it on as many plates as it needs.
 
 Print one frame for each board you play with, two placard frames (plus two stands if you want them upright), and one token.
 
