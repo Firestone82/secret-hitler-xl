@@ -1,33 +1,64 @@
 # 3D-printed pieces
 
-Frames and stands to play the printed game on: a frame for each board, a frame and stand for the President and Chancellor placards, and an Election Tracker token. The paper pieces slide into the frames, so a worn or updated print is swapped in seconds.
+These are frames and stands to play the printed game on. There is a frame for each board, a frame and stand for the President and Chancellor placards, and an Election Tracker token. The paper pieces slide into the frames, so you can swap in a worn or updated print in seconds.
 
-![Liberal board in its frame, with two policies and the Election Tracker token](render/liberal.jpg)
+![Fascist board in its frame, with three policies](render/frame-fascist.jpg)
 
-| Part | Files | Holds |
+| Part | Files in `stl/` | Holds |
 | --- | --- | --- |
-| Liberal board frame | `board-liberal-{tray,lid}-{1,2}.stl` | Liberal board (borderless), 291.9 × 106 mm |
-| Fascist board frame | `board-fascist-{tray,lid}-{1,2}.stl` | any Fascist board (borderless), 345.7 × 103.9 mm. The 5-6, 7-8 and 9+ boards share one frame: swap the paper. |
-| Communist board frame | `board-communist-{tray,lid}-{1,2}.stl` | Communist board (borderless), 345.1 × 102.2 mm |
+| Liberal board frame | `board-liberal-2pc-*` or `board-liberal-3pc-*` | Liberal board (borderless), 291.9 × 106 mm |
+| Fascist board frame | `board-fascist-2pc-*` or `board-fascist-3pc-*` | any Fascist board (borderless), 345.7 × 103.9 mm. The 5-6, 7-8 and 9+ boards share one frame, so you only swap the paper. |
+| Communist board frame | `board-communist-2pc-*` or `board-communist-3pc-*` | Communist board (borderless), 345.7 × 103.9 mm |
 | Placard frame | `placard-front.stl`, `placard-back.stl` | President or Chancellor placard, folded in half |
 | Placard stand | `placard-stand.stl` | a placard frame, upright |
 | Election Tracker token | `election-tracker-token.stl` | sits on the tracker rings of the Liberal board |
 
-Print one frame per board you play with, two placard frames (and two stands if you want them upright), and one token.
+Print one frame for each board you play with, two placard frames (plus two stands if you want them upright), and one token.
+
+## The board frames
+
+![Liberal frame with the Election Tracker token](render/frame-liberal.jpg)
+
+![Communist frame](render/frame-communist.jpg)
+
+Each frame carries its board's title in the Germania One lettering, and the board's own ornaments in relief:
+
+- **Liberal:** laurel branches and columns.
+- **Fascist:** chains and daggers.
+- **Communist:** chains and wheat.
+
+Each piece of a frame is a **tray** and a **lid**. The paper board slides into a slot between them, in the middle of the frame's thickness. It goes in from the right-hand end and shows through the lid's window. The rim covers the board's 3 mm dark edge, and the policy tiles lie on the paper inside the rim.
+
+![Fascist frame, exploded: three trays, the paper, three lids](render/frame-exploded.jpg)
+
+### 2 or 3 pieces
+
+The frames are 321 to 375 mm long, so they come in pieces. The joints sit on the dotted dividers of the track, so they line up with the board's own lines.
+
+| Set | Largest piece | For beds of |
+| --- | --- | --- |
+| `2pc` | 202 × 138 mm (tray with connector) | 205 mm and more (Prusa MK3/MK4, Ender 3, Bambu X1/P1/A1) |
+| `3pc` | 142 × 140 mm | 180 mm and more (Prusa Mini, Bambu A1 mini) |
+
+Use one set or the other, not a mix.
+
+### Joints
+
+![Trays with the puzzle connectors and the magnet pockets](render/frame-joints.jpg)
+
+The pieces lock together with a **puzzle connector** in the floor. Drop one piece onto the next from above. Then **magnets** in the rims pull the joint closed, so the board stays flat and still comes apart for the box.
+
+- Magnets: **4 × 2 mm discs** (neodymium, N35 or stronger). Each joint takes 4 (two pairs), so a 2-piece frame needs 4 and a 3-piece frame needs 8.
+- The pockets are slots open at the top: stand a magnet in each one. The lid covers the slot and holds the magnet, so no glue is needed (a drop doesn't hurt).
+- **Check the poles before you close a lid.** Every magnet must attract the one across the joint. The easy way is to stack all your magnets, and always take the next one off the same end of the stack. Put it in with the face that pointed to the stack facing the joint on one piece, and facing away on the other.
 
 ## The paper
 
-The board frames take the **borderless** boards, not the full boards with the border: in the Print builder pick *Boards: Borderless* (or *Both*), or download them from the Assets page. Cut them exactly on the crop marks. Thin card (200 to 300 g/m²) slides in best. Laminated boards need a higher slot: set `gap` to 1.4 and export again.
+The board frames take the **borderless** boards, not the full boards with the border. In the Print builder pick *Boards: Borderless* (or *Both*), or download them from the Assets page. Cut them exactly on the crop marks. Thin card (200 to 300 g/m²) slides in best. Laminated boards need a higher slot: set `gap` to 1.4 and export again.
 
-The placards are printed as usual (104.5 × 176 mm). Fold them in half along the dotted line, print side out: the title shows on the front, the rules on the back.
+The Communist borderless board is now the same size as the Fascist ones (345.7 × 103.9 mm), so both frames share one base.
 
-## How a frame works
-
-Each frame is a **tray** with a slot and a **lid** with a window. The holes under the lid go over the tray's pegs, and the paper slides into the slot from the end with the finger notch. The rim covers the 3 mm dark edge of the borderless board, and the policy tiles lie on the paper inside the rim.
-
-![Fascist board frame, exploded](render/fascist.jpg)
-
-The board frames are 307 to 361 mm long, so each tray and each lid comes in two pieces (no piece is over 206 mm). The tray and the lid are cut at different places: glued together, each layer holds the other's seam.
+The placards print as usual (104.5 × 176 mm). Fold them in half along the dotted line, print side out: the title shows on the front, the rules on the back.
 
 ![Placard in its stand](render/placard.jpg)
 
@@ -35,35 +66,34 @@ The board frames are 307 to 361 mm long, so each tray and each lid comes in two 
 
 ![Placard front and back, stand and token, as they lie on the bed](render/parts.jpg)
 
-- **Material:** PLA or PETG. Suggested colours: blue for the Liberal frame, dark red for the Fascist and Communist frames, black for the placards and stands, white for the token.
+- **Material:** PLA or PETG. Suggested colours are blue for the Liberal frame, dark red for the Fascist and Communist frames, black for the placards and stands, and white for the token.
+- **Two colours (optional):** the title and ornaments stand 0.8 to 1.2 mm above the lid. Pause or change filament at the first layer above **2.4 mm** of the lid (cream on red, or pale blue on blue, as in the pictures).
 - **Layer height:** 0.2 mm. The slot is 1.0 mm high (1.2 mm for placards), so keep the first layer and the Z offset accurate.
-- **Supports:** none. Every part is already laid out the way it prints: trays with the pegs up, lids top face down (the face on the bed is the one you see).
-- **Infill:** 15 to 20 %. Walls: 3 perimeters.
-- **Bed:** pieces are up to 206 × 121 mm, so a 220 × 220 mm bed is enough. With a bigger bed, export whole parts (see below).
-- **Weight:** roughly 80 to 100 g of filament for a board frame, 20 g for a placard frame, 30 g for a stand.
+- **Supports:** none. Every part is already laid out the way it prints. Board trays go floor down, board lids go ornaments up, and the placard front goes face down.
+- **Infill:** 15 %, with 3 perimeters.
+- **Weight:** about 150 g of filament for a board frame, 20 g for a placard frame and 30 g for a stand.
 
 ## Assembly
 
-1. Lay out the two tray pieces, seam to seam, closed end on the left.
-2. Put a drop of super glue (CA) on the pegs near the seams, and press the lid pieces on, so each lid piece spans the tray seam. Glue along the seams too if you like. The pegs line everything up.
-3. Slide the board in from the notched end.
-
-The placard frame is one front and one back: no seam. Press them together; glue is optional.
+1. **Board frames:** put the magnets in the tray pockets (mind the poles, see above). Put a little super glue (CA) on the tray's pegs and rim, and press its lid on. Do this for each piece.
+2. Join the pieces: lower each one onto the puzzle tab of the one before.
+3. Slide the board in from the right-hand end. To take it out, push it with a finger through the window.
+4. **Placards:** press the front onto the back. Glue is optional.
 
 ## Changing the models
 
-The STLs are made from the OpenSCAD files here (OpenSCAD 2021.01 or newer). Every size is a parameter at the top of the file, and the OpenSCAD Customizer shows them as a form.
+The STLs are made from the OpenSCAD files here (OpenSCAD 2021.01 or newer). Every size is a parameter at the top of each file, and the OpenSCAD Customizer shows them as a form.
 
-- [`board-frame.scad`](board-frame.scad): `board`, `bed`, `fit` (room around the paper), `gap` (slot height), `cover` (how much of the paper the rim covers), wall and thickness.
+- [`board-frame.scad`](board-frame.scad): `board`, `pieces` (2 or 3, or 0 to pick from `bed`), `fit` (room around the paper), `gap` (slot height), `cover` (how much of the paper the rim covers), the rim widths, the magnet size and the connector fit.
 - [`placard.scad`](placard.scad): the same for the placards, plus the stand's tilt and slot.
-- [`token.scad`](token.scad): diameter, height, star.
-- [`lib/sandwich.scad`](lib/sandwich.scad): the shared tray and lid.
+- [`token.scad`](token.scad): diameter, height and star.
+- [`lib/sandwich.scad`](lib/sandwich.scad): the placard's tray and lid.
+- [`deco/`](deco): the ornaments, traced from the board art (`potrace`).
 
 Export every STL again with:
 
 ```sh
-bash models/export.sh            # pieces for a 220 mm bed
-BED=400 bash models/export.sh    # whole trays and lids, for a big printer
+bash models/export.sh
 ```
 
-If pegs are too tight, raise `hole_fit` (0.3 mm by default). If the paper sits loose, lower `fit`.
+If the pegs are too tight, raise `hole_fit` (0.3 mm by default). If the puzzle connector is too tight, raise `tab_fit` (0.2 mm). If the paper sits loose, lower `fit`. For other magnets, set `magnet_d` and `magnet_h`. A disc up to 4.3 mm across fits the 5 mm rim. For larger magnets, raise `floor_t` too.
