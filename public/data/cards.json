@@ -502,8 +502,8 @@
   },
   "boards/borderless/communist": {
     "kind": "insert",
-    "w": 345.1,
-    "h": 102.2,
+    "w": 345.7,
+    "h": 103.9,
     "label": "Communist board (borderless)"
   },
   "reference/setup_night": {

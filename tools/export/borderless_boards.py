@@ -39,7 +39,7 @@ BOARDS = {
     'fascist_5-6': ((28.5, 28.0, 365.8, 123.5), FAS, 'Fascist board 5-6 players (borderless)'),
     'fascist_7-8': ((28.5, 28.0, 365.8, 123.5), FAS, 'Fascist board 7-8 players (borderless)'),
     'fascist_9-10': ((28.5, 28.0, 365.8, 123.5), FAS, 'Fascist board 9+ players (borderless)'),
-    'communist': ((29.1, 28.8, 365.8, 122.6), COM, 'Communist board (borderless)'),
+    'communist': ((28.8, 27.95, 366.1, 123.45), COM, 'Communist board (borderless)'),
 }
 
 
