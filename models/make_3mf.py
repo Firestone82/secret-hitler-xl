@@ -1,6 +1,6 @@
 """Packs the STLs in models/stl/ into coloured 3MF projects in models/3mf/, one per print job:
 each board frame set (2 or 3 pieces) on its own, the two placards with the token, and the draw and
-discard piles in each style (printed plates, slide-in trays).
+discard piles in each style (printed plates, slide-in frames).
 
 Colours, for two filaments:
 - Board frames: the frame colour, and the title and ornaments (everything above the rim's top face)
@@ -140,8 +140,8 @@ def main() -> None:
     m.write(OUT / 'piles-printed.3mf', 'draw and discard piles, printed')
     m = Model()
     for card in ('draw', 'discard'):
-        m.add(STL / f'pile-{card}-slide-in.stl', f'{card} pile tray', COLOURS[card])
-    m.write(OUT / 'piles-slide-in.3mf', 'draw and discard pile trays for the paper cards')
+        m.add(STL / f'pile-{card}-slide-in.stl', f'{card} pile frame', COLOURS[card])
+    m.write(OUT / 'piles-slide-in.3mf', 'draw and discard pile frames for the paper cards')
 
 
 if __name__ == '__main__':
