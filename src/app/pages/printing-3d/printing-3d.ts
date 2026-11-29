@@ -3,6 +3,18 @@ import { RouterLink } from '@angular/router';
 import { GithubStars } from '../../shared/github-stars';
 import { Reveal } from '../../shared/reveal';
 
+/** A Bambu Lab filament suggested for one part of a print. */
+interface Filament {
+  /** what it prints, e.g. "Frame" or "Title and ornaments" */
+  part: string;
+  /** the filament's name in Bambu Lab's catalogue */
+  name: string;
+  /** a swatch colour, close to the filament's */
+  swatch: string;
+  /** another filament that works as well */
+  or?: string;
+}
+
 /** A download bundle (zip, built by models/pack.py) and its 3MF projects, copied to 3d/ by the site build. */
 interface Pack {
   name: string;
@@ -12,6 +24,8 @@ interface Pack {
   accent: string;
   /** the 3MF projects in the bundle, each its own download */
   projects: { label: string; file: string }[];
+  /** suggested Bambu Lab filaments */
+  filaments: Filament[];
 }
 
 /** The 2- and 3-piece 3MF projects of a board frame. */
@@ -19,6 +33,13 @@ const frameProjects = (board: string) => [
   { label: '2 pieces', file: `board-${board}-2pc.3mf` },
   { label: '3 pieces', file: `board-${board}-3pc.3mf` },
 ];
+
+// Bambu Lab filaments, by their names in the Bambu Lab store. The swatches are only close to the real colours.
+const MARINE_BLUE: Omit<Filament, 'part'> = { name: 'PLA Matte Marine Blue', swatch: '#1f4f8a' };
+const ICE_BLUE: Omit<Filament, 'part'> = { name: 'PLA Matte Ice Blue', swatch: '#a8d8ea' };
+const IVORY: Omit<Filament, 'part'> = { name: 'PLA Matte Ivory White', swatch: '#efe9d9' };
+const TURQUOISE: Omit<Filament, 'part'> = { name: 'PLA Basic Turquoise', swatch: '#1fa9b0' };
+const MANDARIN: Omit<Filament, 'part'> = { name: 'PLA Matte Mandarin Orange', swatch: '#ee8a55' };
 
 const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/models';
 
@@ -31,8 +52,8 @@ const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/mode
       <h1>3D printing</h1>
       <p class="lead">
         Printed pieces to play your paper copy on: a decorated frame for each board, standing President and Chancellor placards,
-        and an Election Tracker token. The paper boards and the placards' rules cards slide in, so you can swap in a worn or
-        updated print in seconds.
+        an Election Tracker token, and the draw and discard piles. The paper boards and the placards' rules cards slide in, so you
+        can swap in a worn or updated print in seconds.
       </p>
 
       <figure class="hero">
@@ -52,7 +73,20 @@ const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/mode
             <img [src]="p.img" alt="" loading="lazy" />
             <div class="txt">
               <h3>{{ p.name }}</h3>
-              <p>{{ p.text }}</p>
+              <div class="about">
+                <p>{{ p.text }}</p>
+                <aside class="fil" [attr.aria-label]="'Suggested Bambu Lab filaments for ' + p.name">
+                  <h4>Bambu Lab filaments</h4>
+                  <ul>
+                    @for (f of p.filaments; track f.part) {
+                      <li>
+                        <span class="sw" [style.background]="f.swatch" aria-hidden="true"></span>
+                        <span><small>{{ f.part }}</small>{{ f.name }}@if (f.or) {<em> or {{ f.or }}</em>}</span>
+                      </li>
+                    }
+                  </ul>
+                </aside>
+              </div>
               <div class="dl">
                 @for (f of p.projects; track f.file) {
                   <a class="btn ghost" [href]="'3d/3mf/' + f.file" download><b>3MF</b> {{ f.label }}</a>
@@ -71,9 +105,10 @@ const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/mode
           <h3>Printing</h3>
           <ul>
             <li><b>PLA or PETG</b>, 0.2 mm layers, 15 % infill, 3 perimeters.</li>
-            <li><b>No supports.</b> Every part is laid out the way it prints: frames floor down, placards face down.</li>
-            <li><b>Two colours</b> with the 3MF files, or a filament change at 6.6 mm on the frames and after the first 0.6 mm on the placards.</li>
-            <li>About 170 g of filament for a board frame and 30 g for a placard.</li>
+            <li><b>No supports.</b> Every part is laid out the way it prints: frames and pile trays floor down, placards and printed piles face down.</li>
+            <li><b>Two colours</b> with the 3MF files, or a filament change at 6.6 mm on the frames and after the first 0.6 mm on the placards and printed piles.</li>
+            <li>About 170 g of filament for a board frame, 30 g for a placard and 10 g for a pile.</li>
+            <li>The filaments on each download are suggestions from the Bambu Lab range. Any PLA in a close colour works.</li>
           </ul>
         </section>
         <section class="box" appReveal>
@@ -82,6 +117,7 @@ const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/mode
             <li><b>4 × 2 mm disc magnets</b>: 4 for a 2-piece frame, 8 for a 3-piece frame, and a little super glue.</li>
             <li>The <b>borderless</b> boards from the <a routerLink="/print">print builder</a>, cut on the crop marks. Thin card (200 to 300 g/m²) slides in best.</li>
             <li>The rules half of each paper placard, cut off along the dotted line.</li>
+            <li>For the slide-in pile trays, the paper draw and discard pile cards, cut on the crop marks.</li>
           </ul>
         </section>
       </div>
@@ -103,6 +139,11 @@ const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/mode
           <img src="3d/render/placard-back.jpg" alt="The backs of the placards, with the rules cards and the stand triangles" loading="lazy" />
           <figcaption>The rules card slides into the pocket on the back of its placard from the top, and the triangles at the ends
             hold the placard up.</figcaption>
+        </figure>
+        <figure appReveal>
+          <img src="3d/render/pile-slide-in.jpg" alt="The draw and discard pile trays with the paper pile cards in them, and policy tiles on the discard pile" loading="lazy" />
+          <figcaption>The paper pile card slides into its tray from the open top edge, and the policy deck lies on it inside the window.
+            To swap the card, push it out through the window. The printed piles need nothing: the deck lies on the plate.</figcaption>
         </figure>
       </div>
 
@@ -137,7 +178,15 @@ const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/mode
     .pack img { width: 100%; aspect-ratio: 16 / 7; object-fit: contain; background: #d3cbbd; }
     .pack .txt { padding: .8rem 1rem 1rem; display: flex; flex-direction: column; flex: 1; }
     .pack h3 { margin: 0 0 .2rem; font-size: 1.35rem; }
-    .pack p { margin: 0 0 .8rem; color: var(--muted); font-size: .93rem; flex: 1; }
+    .about { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; flex: 1; margin-bottom: .8rem; }
+    .pack p { margin: 0; color: var(--muted); font-size: .93rem; }
+    .fil { border-left: 2px solid var(--line); padding-left: .8rem; }
+    .fil h4 { margin: 0 0 .3rem; font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .fil ul { list-style: none; margin: 0; padding: 0; }
+    .fil li { display: flex; gap: .5rem; align-items: flex-start; margin: .3rem 0; font-size: .85rem; line-height: 1.25; }
+    .fil small { display: block; font-size: .72rem; color: var(--muted); }
+    .fil em { font-style: normal; color: var(--muted); }
+    .sw { flex: none; width: 14px; height: 14px; margin-top: .15rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
     .dl { display: flex; flex-wrap: wrap; gap: .5rem; }
     .dl .btn { text-decoration: none; font-size: .9rem; }
     .dl .btn b { font-weight: 800; margin-right: .2rem; }
@@ -163,7 +212,8 @@ const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/mode
     .last h2 { margin: 0 0 .3rem; font-size: 1.6rem; }
     .last p { margin: .3rem 0 1rem; }
     @media (max-width: 640px) {
-      .packs, .cols { grid-template-columns: 1fr; }
+      .packs, .cols, .about { grid-template-columns: 1fr; }
+      .fil { border-left: 0; padding-left: 0; border-top: 2px solid var(--line); padding-top: .6rem; }
       .steps figure { grid-template-columns: 1fr; }
       .steps figcaption { padding: 0 1rem 1rem; }
     }
@@ -174,14 +224,30 @@ export class Printing3dPage {
 
   readonly packs: Pack[] = [
     { name: 'Liberal board frame', text: 'Laurels and columns, in 2 or 3 pieces, with a notch so the Election Tracker stays in view.',
-      img: '3d/render/frame-liberal.jpg', file: 'secret-hitler-xl-3d-liberal-frame.zip', accent: 'var(--lib)', projects: frameProjects('liberal') },
+      img: '3d/render/frame-liberal.jpg', file: 'secret-hitler-xl-3d-liberal-frame.zip', accent: 'var(--lib)', projects: frameProjects('liberal'),
+      filaments: [{ part: 'Frame', ...MARINE_BLUE }, { part: 'Title and ornaments', ...ICE_BLUE }] },
     { name: 'Fascist board frame', text: 'Chains and daggers, in 2 or 3 pieces. One frame takes the 5-6, 7-8 and 9+ boards.',
-      img: '3d/render/frame-fascist.jpg', file: 'secret-hitler-xl-3d-fascist-frame.zip', accent: 'var(--fas)', projects: frameProjects('fascist') },
+      img: '3d/render/frame-fascist.jpg', file: 'secret-hitler-xl-3d-fascist-frame.zip', accent: 'var(--fas)', projects: frameProjects('fascist'),
+      filaments: [{ part: 'Frame', name: 'PLA Matte Scarlet Red', swatch: '#b3261e', or: 'PLA Basic Orange' }, { part: 'Title and ornaments', ...IVORY }] },
     { name: 'Communist board frame', text: 'Chains and wheat, in 2 or 3 pieces.',
-      img: '3d/render/frame-communist.jpg', file: 'secret-hitler-xl-3d-communist-frame.zip', accent: 'var(--com)', projects: frameProjects('communist') },
+      img: '3d/render/frame-communist.jpg', file: 'secret-hitler-xl-3d-communist-frame.zip', accent: 'var(--com)', projects: frameProjects('communist'),
+      filaments: [{ part: 'Frame', name: 'PLA Matte Dark Red', swatch: '#7a1d17' }, { part: 'Title and ornaments', ...IVORY }] },
     { name: 'Placards and token', text: 'President and Chancellor placards with the title in a second colour and a pocket for the rules card, and the Election Tracker token.',
       img: '3d/render/placard-front.jpg', file: 'secret-hitler-xl-3d-placards-and-token.zip', accent: 'var(--orange)',
-      projects: [{ label: 'placards and token', file: 'placards-and-token.3mf' }] },
+      projects: [{ label: 'placards and token', file: 'placards-and-token.3mf' }],
+      filaments: [
+        { part: 'Placards', name: 'PLA Matte Charcoal', swatch: '#3a3a3a', or: 'PLA Matte Dark Brown' },
+        { part: 'Placard titles', ...IVORY },
+        { part: 'Token', name: 'PLA Basic Gold', swatch: '#c9a344' },
+      ] },
+    { name: 'Draw and discard piles, printed', text: 'The DRAW 3 and DISCARD 2 cards in plastic, with the dotted ring, the policy sheet and the label inlaid in a second colour. The policy deck lies on top.',
+      img: '3d/render/pile-printed.jpg', file: 'secret-hitler-xl-3d-piles-printed.zip', accent: 'var(--lib)',
+      projects: [{ label: 'both piles', file: 'piles-printed.3mf' }],
+      filaments: [{ part: 'Draw pile', ...TURQUOISE }, { part: 'Discard pile', ...MANDARIN }, { part: 'Art and label', ...IVORY }] },
+    { name: 'Draw and discard piles, slide-in', text: 'Trays for the paper pile cards: the card slides in from the top and a lip holds its edges. The policy deck lies on the card, inside the window.',
+      img: '3d/render/pile-slide-in.jpg', file: 'secret-hitler-xl-3d-piles-slide-in.zip', accent: 'var(--orange)',
+      projects: [{ label: 'both trays', file: 'piles-slide-in.3mf' }],
+      filaments: [{ part: 'Draw tray', ...TURQUOISE }, { part: 'Discard tray', ...MANDARIN }] },
   ];
 
   /** what is still on the way */
