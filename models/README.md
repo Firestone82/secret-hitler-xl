@@ -1,6 +1,6 @@
 # 3D-printed pieces
 
-These are printed pieces to play the printed game on: a frame for each board, standing President and Chancellor placards, and an Election Tracker token. The paper boards and the placards' rules cards slide into them, so you can swap in a worn or updated print in seconds.
+These are printed pieces to play the printed game on: a frame for each board, standing President and Chancellor placards, an Election Tracker token, and the draw and discard piles. The paper boards and the placards' rules cards slide into them, so you can swap in a worn or updated print in seconds.
 
 ![A game laid out on a table with all three frames, the placards and the token](render/table.jpg)
 
@@ -13,15 +13,19 @@ These are printed pieces to play the printed game on: a frame for each board, st
 | Communist board frame | `board-communist-2pc-*` or `board-communist-3pc-*` | Communist board (borderless), 345.7 × 103.9 mm |
 | President and Chancellor placards | `placard-<title>-body.stl` and `placard-<title>-graphic.stl` | the rules half of the paper placard, on the back |
 | Election Tracker token | `election-tracker-token.stl` | sits on the tracker rings of the Liberal board |
+| Draw and discard piles, printed | `pile-<card>-printed-body.stl` and `pile-<card>-printed-graphic.stl` | the policy deck, on top. Nothing paper. |
+| Draw and discard pile trays | `pile-<card>-slide-in.stl` | the paper pile card (63.5 × 88 mm), with the deck on it |
 
 **Coloured 3MF projects** in [`3mf/`](3mf) bundle each print job, ready for two filaments:
 
 - `board-<board>-2pc.3mf` or `-3pc.3mf`: every piece of one frame. The title and ornaments are painted with filament 2.
 - `placards-and-token.3mf`: both placards and the token. Each placard is one object of two parts, the plate and the inlaid title (filament 2).
+- `piles-printed.3mf`: the printed draw and discard piles, each one object of two parts, the plate and the inlaid art (filament 2).
+- `piles-slide-in.3mf`: the two trays for the paper pile cards, one filament.
 
 Open one in PrusaSlicer, Bambu Studio or Orca Slicer, pick your two filaments and arrange it on as many plates as it needs. The painting is stored the way these slicers save it, so it shows up as painted (multi-material) areas. Printing in one colour, just ignore filament 2.
 
-Print one frame for each board you play with, both placards and one token.
+Print one frame for each board you play with, both placards, one token, and one draw and one discard pile in either style.
 
 ## The board frames
 
@@ -79,15 +83,37 @@ Each placard is a plate with its title inlaid in a second colour on the front, a
 
 It prints face down, so the title is the first layers on the bed and comes out smooth. The triangles rise from the back while it prints, and nothing needs supports.
 
+## The draw and discard piles
+
+![The printed draw and discard piles](render/pile-printed.jpg)
+
+The policy deck lies on the draw pile (DRAW 3), and the discarded tiles on the discard pile (DISCARD 2). They come in two styles, like the placards' paper and plastic:
+
+- **Printed:** a plate in the shape of the paper card, 54 × 78 mm and 3 mm thick, with the whole card in plastic: the dotted ring the deck lies in, the policy sheet and the label, inlaid in a second colour. It prints face down like the placards, so the art is the first 3 layers (0.6 mm) on the bed and comes out smooth. The art is traced from the paper cards (`trace_piles.py`), and grown by 0.15 mm so the small dots of the ring still print with a 0.4 mm nozzle.
+- **Slide-in:** a tray, 69 × 93 mm and 6.4 mm high, that the paper pile card slides into from the top edge. Over the card is a pocket for the policy deck, sized for **sleeved** tiles (44 × 68 mm in mini euro sleeves, pocket 47 × 71 mm, `deck`). The deck lies on the paper inside it, with 4.2 mm of wall around it and a finger notch at each side. Under the deck, a window shows the card's label. To change the card, push it out of the top with a finger in the pocket. It prints floor down. The slot above the card's entrance is bridged (64 mm).
+
+![The slide-in trays with the paper pile cards](render/pile-slide-in.jpg)
+
 ## Printing
 
-- **Material:** PLA or PETG. Suggested colours are blue for the Liberal frame, dark red for the Fascist and Communist frames, orange for the placards and white for the token, with pale blue, cream and dark grey as the second colour (as in the pictures).
-- **Two colours:** use the coloured 3MF files. Without a multi-material unit, a filament change works too: on the frames, change at the first layer above **6.6 mm** (the title and ornaments stand 0.8 to 1.2 mm on the rim). On the placards, the title is the first 3 layers (0.6 mm), so change after them.
+- **Material:** PLA or PETG. Suggested Bambu Lab filaments (any PLA in a close colour works too):
+
+  | Part | Main colour | Second colour |
+  | --- | --- | --- |
+  | Liberal frame | PLA Matte Marine Blue | PLA Matte Ice Blue |
+  | Fascist frame | PLA Matte Scarlet Red (or PLA Basic Orange) | PLA Matte Ivory White |
+  | Communist frame | PLA Matte Dark Red | PLA Matte Ivory White |
+  | Placards | PLA Matte Charcoal (or PLA Matte Dark Brown) | PLA Matte Ivory White |
+  | Election Tracker token | PLA Basic Gold | |
+  | Draw pile (printed or tray) | PLA Basic Turquoise | PLA Matte Ivory White (printed only) |
+  | Discard pile (printed or tray) | PLA Matte Mandarin Orange | PLA Matte Ivory White (printed only) |
+
+- **Two colours:** use the coloured 3MF files. Without a multi-material unit, a filament change works too: on the frames, change at the first layer above **6.6 mm** (the title and ornaments stand 0.8 to 1.2 mm on the rim). On the placards and the printed piles, the title or art is the first 3 layers (0.6 mm), so change after them.
 - **One colour:** the frames print as they are. For the placards, print only the body, and the title is engraved in the face.
 - **Layer height:** 0.2 mm. The board slot is 1.2 mm high and the placard pocket 1.0 mm, so keep the first layer and the Z offset accurate.
-- **Supports:** none. Every part is already laid out the way it prints: frames floor down, placards face down.
+- **Supports:** none. Every part is already laid out the way it prints: frames and pile trays floor down, placards and printed piles face down.
 - **Infill:** 15 %, with 3 perimeters.
-- **Weight:** about 170 g of filament for a board frame, 30 g for a placard.
+- **Weight:** about 170 g of filament for a board frame, 30 g for a placard, 10 g for a printed pile and 20 g for a tray.
 
 ## Assembly
 
@@ -95,6 +121,7 @@ It prints face down, so the title is the first layers on the bed and comes out s
 2. Join the pieces: lower each piece onto the tongues of the one on its left. The magnets close the joint.
 3. Slide the board in from the right-hand end. To take it out, push it with a finger through the window.
 4. **Placards:** slide the rules card into the back pocket from the top, and stand the placard on its triangles.
+5. **Pile trays:** slide the paper pile card in from the top edge. To take it out, push it up with a finger in the deck pocket.
 
 ## Changing the models
 
@@ -103,7 +130,9 @@ The STLs are made from the OpenSCAD files here (OpenSCAD 2021.01 or newer). Ever
 - [`board-frame.scad`](board-frame.scad): `board`, `pieces` (2 or 3, or 0 to pick from `bed`), `fit` (room around the paper), `gap` (slot height), `cover` (how much of the paper the rim covers), the rim widths, the magnet size, the tongues (`tongue`, `tongue_fit`) and the Liberal tracker notch (`notch_x`, `notch_cover`).
 - [`placard.scad`](placard.scad): `title`, `part` (body, graphic or assembly), the face and card sizes, the pocket's `fit`, `gap` and `lip`, and the stand's `lean`, `foot`, `reach` and `tri_t`.
 - [`token.scad`](token.scad): diameter, height and star.
-- [`deco/`](deco): the ornaments and placard titles, traced from the game art (`potrace`).
+- [`pile.scad`](pile.scad): `card` (draw or discard), `style` (printed or slide-in), `part`, the plate's `plate_t`, `inlay`, `edge` and `grow`, and the tray's `paper`, `fit`, `gap`, `wall`, the deck pocket's `deck`, `deck_y` and `guard`, and the `label` window.
+- [`trace_piles.py`](trace_piles.py): traces the pile cards' shape and art from `public/cards/piles/` into `deco/pile_*.svg`.
+- [`deco/`](deco): the ornaments, placard titles and pile art, traced from the game art (`potrace`).
 
 Export every STL again with:
 

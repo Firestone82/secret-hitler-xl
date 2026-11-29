@@ -36,3 +36,10 @@ for title in president chancellor; do
 done
 scad "election-tracker-token.stl" token.scad
 
+# Draw and discard piles: the printed plate (body and inlaid art) and the slide-in tray for the paper card.
+for card in draw discard; do
+  for part in body graphic; do
+    scad "pile-$card-printed-$part.stl" pile.scad -D "card=\"$card\"" -D 'style="printed"' -D "part=\"$part\""
+  done
+  scad "pile-$card-slide-in.stl" pile.scad -D "card=\"$card\"" -D 'style="slide-in"' -D 'part="body"'
+done
