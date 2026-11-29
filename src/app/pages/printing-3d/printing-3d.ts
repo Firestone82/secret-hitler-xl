@@ -107,7 +107,7 @@ const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/mode
             <li><b>PLA or PETG</b>, 0.2 mm layers, 15 % infill, 3 perimeters.</li>
             <li><b>No supports.</b> Every part is laid out the way it prints: frames and pile trays floor down, placards and printed piles face down.</li>
             <li><b>Two colours</b> with the 3MF files, or a filament change at 6.6 mm on the frames and after the first 0.6 mm on the placards and printed piles.</li>
-            <li>About 170 g of filament for a board frame, 30 g for a placard and 10 g for a pile.</li>
+            <li>About 170 g of filament for a board frame, 30 g for a placard, 10 g for a printed pile and 20 g for a tray.</li>
             <li>The filaments on each download are suggestions from the Bambu Lab range. Any PLA in a close colour works.</li>
           </ul>
         </section>
@@ -117,7 +117,7 @@ const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/mode
             <li><b>4 × 2 mm disc magnets</b>: 4 for a 2-piece frame, 8 for a 3-piece frame, and a little super glue.</li>
             <li>The <b>borderless</b> boards from the <a routerLink="/print">print builder</a>, cut on the crop marks. Thin card (200 to 300 g/m²) slides in best.</li>
             <li>The rules half of each paper placard, cut off along the dotted line.</li>
-            <li>For the slide-in pile trays, the paper draw and discard pile cards, cut on the crop marks.</li>
+            <li>For the slide-in pile trays, the paper draw and discard pile cards, cut on the crop marks. The deck pocket takes sleeved tiles.</li>
           </ul>
         </section>
       </div>
@@ -141,9 +141,9 @@ const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/mode
             hold the placard up.</figcaption>
         </figure>
         <figure appReveal>
-          <img src="3d/render/pile-slide-in.jpg" alt="The draw and discard pile trays with the paper pile cards in them, and policy tiles on the discard pile" loading="lazy" />
-          <figcaption>The paper pile card slides into its tray from the open top edge, and the policy deck lies on it inside the window.
-            To swap the card, push it out through the window. The printed piles need nothing: the deck lies on the plate.</figcaption>
+          <img src="3d/render/pile-slide-in.jpg" alt="The draw and discard pile trays with the paper pile cards in them, and a deck of sleeved policy tiles in the draw pile's pocket" loading="lazy" />
+          <figcaption>The paper pile card slides into its tray from the top edge, and the policy deck lies on it in the pocket, which fits
+            sleeved tiles (mini euro sleeves). To swap the card, push it out of the top with a finger in the pocket. The printed piles need nothing: the deck lies on the plate.</figcaption>
         </figure>
       </div>
 
@@ -244,7 +244,7 @@ export class Printing3dPage {
       img: '3d/render/pile-printed.jpg', file: 'secret-hitler-xl-3d-piles-printed.zip', accent: 'var(--lib)',
       projects: [{ label: 'both piles', file: 'piles-printed.3mf' }],
       filaments: [{ part: 'Draw pile', ...TURQUOISE }, { part: 'Discard pile', ...MANDARIN }, { part: 'Art and label', ...IVORY }] },
-    { name: 'Draw and discard piles, slide-in', text: 'Trays for the paper pile cards: the card slides in from the top and a lip holds its edges. The policy deck lies on the card, inside the window.',
+    { name: 'Draw and discard piles, slide-in', text: 'Trays for the paper pile cards: the card slides in from the top, and the policy deck lies on it in a pocket sized for sleeved tiles, with the label in view below.',
       img: '3d/render/pile-slide-in.jpg', file: 'secret-hitler-xl-3d-piles-slide-in.zip', accent: 'var(--orange)',
       projects: [{ label: 'both trays', file: 'piles-slide-in.3mf' }],
       filaments: [{ part: 'Draw tray', ...TURQUOISE }, { part: 'Discard tray', ...MANDARIN }] },
