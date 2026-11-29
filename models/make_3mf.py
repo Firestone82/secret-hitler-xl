@@ -1,10 +1,11 @@
 """Packs the STLs in models/stl/ into coloured 3MF projects in models/3mf/, one per print job:
-each board frame set (2 or 3 pieces) on its own, and the two placards with the token.
+each board frame set (2 or 3 pieces) on its own, the two placards with the token, and the draw and
+discard piles in each style (printed plates, slide-in trays).
 
 Colours, for two filaments:
 - Board frames: the frame colour, and the title and ornaments (everything above the rim's top face)
   painted with filament 2.
-- Placards: the plate, and the inlaid title as a second part painted with filament 2.
+- Placards and printed piles: the plate, and the inlaid title or art as a second part painted with filament 2.
 The painting is written the way PrusaSlicer (slic3rpe:mmu_segmentation), and Bambu Studio and Orca Slicer
 (paint_color) store it, and every triangle also carries a display colour for other 3MF viewers.
 
@@ -31,6 +32,8 @@ COLOURS = {  # frame, ornaments
     'communist': ('#8E1B12', '#F3E3A1'),
     'placard': ('#E0922A', '#3D3D3D'),
     'plain': ('#F2F2EE', '#F2F2EE'),
+    'draw': ('#3E8E99', '#F2F2EE'),
+    'discard': ('#D45A3A', '#F2F2EE'),
 }
 
 CONTENT_TYPES = '''<?xml version="1.0" encoding="UTF-8"?>
@@ -131,6 +134,14 @@ def main() -> None:
         m.add_two_part(STL / f'placard-{title}-body.stl', STL / f'placard-{title}-graphic.stl', f'{title} placard', COLOURS['placard'])
     m.add(STL / 'election-tracker-token.stl', 'election tracker token', COLOURS['plain'])
     m.write(OUT / 'placards-and-token.3mf', 'placards and Election Tracker token')
+    m = Model()
+    for card in ('draw', 'discard'):
+        m.add_two_part(STL / f'pile-{card}-printed-body.stl', STL / f'pile-{card}-printed-graphic.stl', f'{card} pile', COLOURS[card])
+    m.write(OUT / 'piles-printed.3mf', 'draw and discard piles, printed')
+    m = Model()
+    for card in ('draw', 'discard'):
+        m.add(STL / f'pile-{card}-slide-in.stl', f'{card} pile tray', COLOURS[card])
+    m.write(OUT / 'piles-slide-in.3mf', 'draw and discard pile trays for the paper cards')
 
 
 if __name__ == '__main__':

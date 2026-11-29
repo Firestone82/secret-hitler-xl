@@ -1,5 +1,6 @@
 """Packs the STLs and 3MF projects into download bundles for the website, in models/dist/:
-one per board frame (2- and 3-piece sets), one for the placards and the token, and one with everything.
+one per board frame (2- and 3-piece sets), one for the placards and the token, one for each style of
+the draw and discard piles, and one with everything.
 The site build copies them to 3d/ (angular.json), and the deploy workflow runs this script first.
 Run after export.sh and make_3mf.py:
     python3 models/pack.py
@@ -30,6 +31,13 @@ def small_files() -> list[tuple[Path, str]]:
     return files
 
 
+def pile_files(style: str) -> list[tuple[Path, str]]:
+    folder = f'piles-{style}'
+    files = [(MF / f'piles-{style}.3mf', f'{folder}/piles-{style}.3mf')]
+    files += [(p, f'{folder}/stl/{p.name}') for p in sorted(STL.glob(f'pile-*-{style}*.stl'))]
+    return files
+
+
 def pack(name: str, files: list[tuple[Path, str]]) -> None:
     out = OUT / f'{PREFIX}-{name}.zip'
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
@@ -51,7 +59,11 @@ def main() -> None:
         pack(f'{board}-frame', files)
         everything += files
     pack('placards-and-token', small_files())
-    pack('all', everything + small_files())
+    piles = []
+    for style in ('printed', 'slide-in'):
+        pack(f'piles-{style}', pile_files(style))
+        piles += pile_files(style)
+    pack('all', everything + small_files() + piles)
 
 
 if __name__ == '__main__':
