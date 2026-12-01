@@ -8,23 +8,20 @@ Run from the project root, then refresh the previews and the sizes in plan.ts (I
     python3 tools/export/borderless_boards.py
     python3 tools/export/card_images.py boards/borderless/liberal boards/borderless/fascist_5-6 boards/borderless/fascist_7-8 \
         boards/borderless/fascist_9-10 boards/borderless/communist
-Needs pdftoppm (poppler-utils), Pillow and reportlab.
+Needs pypdf and reportlab.
 """
-import io
 import json
-import subprocess
 import sys
-import tempfile
+from io import BytesIO
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from pypdf import PdfReader, PdfWriter, Transformation
+from pypdf.generic import RectangleObject
 from reportlab.lib.units import mm
-from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
 ROOT = Path(__file__).resolve().parents[2]
 BOARDS_DIR = ROOT / 'public/cards/boards'
-PX = 10          # pixels per mm, about what the board pictures have
 BLEED = 3.0      # mm, as every piece file
 BAND, LINE, EDGE = 1.2, 1.0, 2.0   # mm: the new frame, from the track outwards
 
@@ -43,51 +40,49 @@ BOARDS = {
 }
 
 
-def render_board(key: str, tmp: Path) -> Image.Image:
-    """Page 1 of b_<key>.pdf at PX pixels per mm, bleed included."""
-    prefix = tmp / key
-    subprocess.run(['pdftoppm', '-r', str(round(PX * 25.4)), '-f', '1', '-l', '1', '-singlefile', '-png',
-                    str(BOARDS_DIR / f'{key}.pdf'), str(prefix)], check=True)
-    return Image.open(f'{prefix}.png').convert('RGB')
-
-
-def build(key: str, tmp: Path) -> tuple[float, float]:
+def build(key: str) -> tuple[float, float]:
     (x0, y0, x1, y1), c, _ = BOARDS[key]
-    src = render_board(key, tmp)
-    sx = src.width / (395 + 2 * BLEED)        # the render is exactly PX per mm, but measure to be safe
-    track = src.crop(tuple(round((v + BLEED) * sx) for v in (x0, y0, x1, y1)))
     frame = BAND + LINE + EDGE
     w, h = round(x1 - x0 + 2 * frame, 1), round(y1 - y0 + 2 * frame, 1)
-    W, H = w + 2 * BLEED, h + 2 * BLEED
-    img = Image.new('RGB', (round(W * PX), round(H * PX)), c['dark'])
-    d = ImageDraw.Draw(img)
-    def box(inset: float, colour):
-        d.rectangle([round(inset * PX), round(inset * PX), round((W - inset) * PX) - 1, round((H - inset) * PX) - 1], fill=colour)
-    box(BLEED + EDGE, c['line'])
-    box(BLEED + EDGE + LINE, c['band'])
-    img.paste(track.resize((round((x1 - x0) * PX), round((y1 - y0) * PX)), Image.LANCZOS), (round((BLEED + frame) * PX), round((BLEED + frame) * PX)))
+    width, height = (w + 2 * BLEED) * mm, (h + 2 * BLEED) * mm
 
-    out = BOARDS_DIR / 'borderless' / f'{key}.pdf'
-    pdf = canvas.Canvas(str(out), pagesize=(W * mm, H * mm))
-    buf = io.BytesIO(); img.save(buf, 'JPEG', quality=90); buf.seek(0)
-    pdf.drawImage(ImageReader(buf), 0, 0, W * mm, H * mm); pdf.showPage()
-    pdf.setFillColorRGB(*[v / 255 for v in c['back']]); pdf.rect(0, 0, W * mm, H * mm, stroke=0, fill=1); pdf.showPage()
+    buffer = BytesIO()
+    pdf = canvas.Canvas(buffer, pagesize=(width, height), invariant=True)
+    for inset_mm, color in [(0, c['dark']), (BLEED + EDGE, c['line']), (BLEED + EDGE + LINE, c['band'])]:
+        inset = inset_mm * mm
+        pdf.setFillColorRGB(*(channel / 255 for channel in color))
+        pdf.rect(inset, inset, width - 2 * inset, height - 2 * inset, stroke=0, fill=1)
+    pdf.showPage()
+    pdf.setFillColorRGB(*(channel / 255 for channel in c['back']))
+    pdf.rect(0, 0, width, height, stroke=0, fill=1)
+    pdf.showPage()
     pdf.save()
+
+    # Crop in PDF coordinates so the board's original text and paths remain vectors at print size.
+    track = PdfReader(BOARDS_DIR / f'{key}.pdf').pages[0]
+    top = float(track.mediabox.top)
+    left = (x0 + BLEED) * mm
+    bottom = top - (y1 + BLEED) * mm
+    track.cropbox = RectangleObject((left, bottom, (x1 + BLEED) * mm, top - (y0 + BLEED) * mm))
+    inset = (BLEED + frame) * mm
+    writer = PdfWriter(clone_from=PdfReader(buffer))
+    writer.pages[0].merge_transformed_page(track, Transformation().translate(inset - left, inset - bottom))
+    writer.pages[0].compress_content_streams()
+    writer.write(BOARDS_DIR / 'borderless' / f'{key}.pdf')
     return w, h
 
 
 def main() -> None:
     sizes = {}
-    with tempfile.TemporaryDirectory() as t:
-        for key in BOARDS:
-            sizes[key] = build(key, Path(t))
-            print(f'borderless/{key}: {sizes[key][0]} x {sizes[key][1]} mm', file=sys.stderr)
+    for key in BOARDS:
+        sizes[key] = build(key)
+        print(f'borderless/{key}: {sizes[key][0]} x {sizes[key][1]} mm', file=sys.stderr)
     # keep cards.json in step with the new sizes
     pj = ROOT / 'public/data/cards.json'
-    data = json.loads(pj.read_text())
+    data = json.loads(pj.read_text(encoding='utf-8'))
     for key, (w, h) in sizes.items():
         data[f'boards/borderless/{key}'].update(w=w, h=h, label=BOARDS[key][2])
-    pj.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n')
+    pj.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
     print('INSERT_MM = {', ', '.join(f"'{k}': [{w}, {h}]" for k, (w, h) in sizes.items()), '}', file=sys.stderr)
 
 
