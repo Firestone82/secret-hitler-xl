@@ -81,7 +81,7 @@ Each placard is a plate with its title inlaid in a second colour on the front, a
 
 ![The backs, with the rules cards and the stand triangles](render/placard-back.jpg)
 
-It prints face down, so the title is the first layers on the bed and comes out smooth. The triangles rise from the back while it prints, and nothing needs supports.
+It prints face down, so the title is the first layers on the bed and comes out smooth. Nothing needs supports: the triangles rise from the back while it prints, and the pocket has no flat lip over the card. Its walls hold the card's left, right and bottom edges in grooves, 1.5 mm deep, whose ceilings slope up at 45° to the window, so every layer rests on the one below.
 
 ## The draw and discard piles
 
@@ -90,7 +90,7 @@ It prints face down, so the title is the first layers on the bed and comes out s
 The policy deck lies on the draw pile (DRAW 3), and the discarded tiles on the discard pile (DISCARD 2). They come in two styles, like the placards' paper and plastic:
 
 - **Printed:** a plate in the shape of the paper card, 54 × 78 mm and 3 mm thick, with the whole card in plastic: the dotted ring the deck lies in, the policy sheet and the label, inlaid in a second colour. It prints face down like the placards, so the art is the first 3 layers (0.6 mm) on the bed and comes out smooth. The art is traced from the paper cards (`trace_piles.py`), and grown by 0.15 mm so the small dots of the ring still print with a 0.4 mm nozzle.
-- **Slide-in:** a thin frame, 66.5 × 91 mm and 2.8 mm high, that the paper pile card slides into from the open top edge. A 1.2 mm wall and a 1.5 mm lip hold the card's left, right and bottom edges, and the rest of the card shows, with the deck lying on it. To change the card, push it out of the top with a finger. It prints floor down.
+- **Slide-in:** a thin frame, 66.5 × 91 mm and 3.6 mm high, that the paper pile card slides into from the open top edge. The card's left, right and bottom edges lie 1.2 mm deep in grooves in the 1.2 mm walls, and the rest of the card shows, with the deck lying on it. To change the card, push it out of the top with a finger. It prints floor down without supports: the grooves' ceilings slope at 45° instead of a flat lip.
 
 ![The slide-in frames with the paper pile cards](render/pile-slide-in.jpg)
 
@@ -110,8 +110,9 @@ The policy deck lies on the draw pile (DRAW 3), and the discarded tiles on the d
 
 - **Two colours:** use the coloured 3MF files. Without a multi-material unit, a filament change works too: on the frames, change at the first layer above **6.6 mm** (the title and ornaments stand 0.8 to 1.2 mm on the rim). On the placards and the printed piles, the title or art is the first 3 layers (0.6 mm), so change after them.
 - **One colour:** the frames print as they are. For the placards, print only the body, and the title is engraved in the face.
-- **Layer height:** 0.2 mm. The board slot is 1.2 mm high and the placard pocket 1.0 mm, so keep the first layer and the Z offset accurate.
-- **Supports:** none. Every part is already laid out the way it prints: frames floor down, placards and printed piles face down.
+- **Body alone** (a filament change or one colour): the title's recesses in the face are bridged by the layers above them. Keep supports off, or the slicer fills the recesses with supports.
+- **Layer height:** 0.2 mm. The board slot is 1.2 mm high and the placard and pile slots 0.8 mm at the card's edges, so keep the first layer and the Z offset accurate.
+- **Supports:** none. Every part is already laid out the way it prints: frames floor down, placards and printed piles face down. Leave supports off in the slicer: no part has an overhang flatter than 45° other than short bridges.
 - **Infill:** 15 %, with 3 perimeters.
 - **Weight:** about 170 g of filament for a board frame, 30 g for a placard, 10 g for a printed pile and 8 g for a slide-in frame.
 
@@ -128,9 +129,9 @@ The policy deck lies on the draw pile (DRAW 3), and the discarded tiles on the d
 The STLs are made from the OpenSCAD files here (OpenSCAD 2021.01 or newer). Every size is a parameter at the top of each file, and the OpenSCAD Customizer shows them as a form.
 
 - [`board-frame.scad`](board-frame.scad): `board`, `pieces` (2 or 3, or 0 to pick from `bed`), `fit` (room around the paper), `gap` (slot height), `cover` (how much of the paper the rim covers), the rim widths, the magnet size, the tongues (`tongue`, `tongue_fit`) and the Liberal tracker notch (`notch_x`, `notch_cover`).
-- [`placard.scad`](placard.scad): `title`, `part` (body, graphic or assembly), the face and card sizes, the pocket's `fit`, `gap` and `lip`, and the stand's `lean`, `foot`, `reach` and `tri_t`.
+- [`placard.scad`](placard.scad): `title`, `part` (body, graphic or assembly), the face and card sizes, the pocket's `fit`, `gap`, `groove` and `lip_t`, and the stand's `lean`, `foot`, `reach` and `tri_t`.
 - [`token.scad`](token.scad): diameter, height and star.
-- [`pile.scad`](pile.scad): `card` (draw or discard), `style` (printed or slide-in), `part`, the plate's `plate_t`, `inlay`, `edge` and `grow`, and the frame's `paper`, `fit`, `gap`, `floor_t`, `lip_t`, `lip` and `wall`.
+- [`pile.scad`](pile.scad): `card` (draw or discard), `style` (printed or slide-in), `part`, the plate's `plate_t`, `inlay`, `edge` and `grow`, and the frame's `paper`, `fit`, `gap`, `groove`, `floor_t`, `lip_t` and `wall`.
 - [`trace_piles.py`](trace_piles.py): traces the pile cards' shape and art from `public/cards/piles/` into `deco/pile_*.svg`.
 - [`deco/`](deco): the ornaments, placard titles and pile art, traced from the game art (`potrace`).
 

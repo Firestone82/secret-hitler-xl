@@ -3,7 +3,9 @@
 //
 // It prints face down: the title is the first layers on the bed, inlaid in a second colour (export the
 // "graphic" part as well and give it its own filament, or use the coloured 3MF). Printed in one colour,
-// the title is engraved instead. The triangles rise from the back while it prints, so nothing needs supports.
+// the title is engraved instead. Nothing needs supports: the triangles rise from the back while it prints, and
+// the pocket has no flat lip over the card. Its walls hold the card's edges in grooves whose ceilings slope at
+// 45 degrees, so every layer rests on the one below.
 //
 // The rules card is the left half of the paper placard (the rules), cut off along the dotted line,
 // 176 x 52.25 mm. It slides into the pocket from the top edge.
@@ -32,11 +34,13 @@ corner_r = 3;
 card = [176, 52.25];
 // Extra room around the card, mm (both sides together)
 fit = 0.6;
-// Height of the slot, mm
-gap = 1.0;
-// Lip over the card's edges: thickness and how far it covers the card, mm
-lip_t = 1.2;
-lip = 2.5;
+// Height of the slot at the card's edges, mm
+gap = 0.8;
+// How far the card's edges reach into the walls' grooves, mm. The groove's ceiling rises from there at 45 degrees
+// to the wall's face, so the wall over the card prints without supports.
+groove = 1.5;
+// Wall over the groove's sloped ceiling, mm
+lip_t = 0.8;
 
 /* [Stand] */
 // Lean of the placard, degrees from upright
@@ -60,16 +64,23 @@ module graphic2d() {
 
 module plate() linear_extrude(plate_t) rounded(S, corner_r);
 
-/** The pocket for the rules card on the back: walls on three sides and a lip over the card's edges. Open at the top. */
+/**
+ * The pocket for the rules card on the back: walls on three sides, open at the top. The card's left, right and bottom
+ * edges lie in grooves in the walls, whose ceilings slope up at 45 degrees to the walls' faces (no flat overhang).
+ */
 module pocket() {
   c = card + [fit, fit];
   c0 = [(S.x - c.x) / 2, (S.y - c.y) / 2];
+  h = gap + groove + lip_t;
   translate([0, 0, plate_t - 0.01]) difference() {
-    linear_extrude(gap + lip_t + 0.01) rounded(S, corner_r);
-    // the card
-    translate([c0.x, c0.y, -1]) cube([c.x, S.y, gap + 1.01]);
+    linear_extrude(h + 0.01) rounded(S, corner_r);
+    // the card, and the grooves' ceilings sloping up to the window
+    hull() {
+      translate([c0.x, c0.y, -1]) cube([c.x, S.y, 1.01 + gap]);
+      translate([c0.x + groove, c0.y + groove, 0.01 + gap + groove]) cube([c.x - 2 * groove, S.y, 0.01]);
+    }
     // the window it shows through
-    translate([c0.x + lip, c0.y + lip, -1]) cube([c.x - 2 * lip, S.y, gap + lip_t + 2]);
+    translate([c0.x + groove, c0.y + groove, -1]) cube([c.x - 2 * groove, S.y, h + 2]);
   }
 }
 

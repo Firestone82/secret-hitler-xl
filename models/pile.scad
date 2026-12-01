@@ -5,8 +5,9 @@
 //   the label (DRAW 3 / DISCARD 2) inlaid in a second colour. It prints face down, like the placards: the art is
 //   the first layers on the bed (export the "graphic" part as well, or use the coloured 3MF). Printed in one
 //   colour, the art is engraved instead.
-// - "slide-in": a thin frame the paper pile card slides into from the top edge. A slim lip holds the card's left,
-//   right and bottom edges, and the rest of the card shows. It prints floor down.
+// - "slide-in": a thin frame the paper pile card slides into from the top edge. Grooves in the walls hold the card's
+//   left, right and bottom edges, and the rest of the card shows. It prints floor down without supports: the
+//   grooves' ceilings slope at 45 degrees instead of a flat lip over the card.
 //
 // The art is traced from public/cards/piles/<card>.jpg by trace_piles.py into deco/pile_*.svg.
 //
@@ -34,13 +35,13 @@ grow = 0.15;
 paper = [63.5, 88];
 // Extra room around the card, mm (both sides together)
 fit = 0.6;
-// Height of the slot, mm
-gap = 1.0;
-// Floor under the slot and lip over it, mm
+// Height of the slot at the card's edges, mm
+gap = 0.8;
+// Floor under the slot, and wall over the grooves' sloped ceilings, mm
 floor_t = 1.0;
-lip_t = 0.8;
-// How far the lip covers the card's edges, mm
-lip = 1.5;
+lip_t = 0.6;
+// How far the card's edges reach into the walls' grooves, mm. The groove's ceiling rises from there at 45 degrees.
+groove = 1.2;
 // Walls around the slot, mm
 wall = 1.2;
 corner_r = 2;
@@ -81,17 +82,20 @@ module plate_graphic() linear_extrude(inlay) face_down() intersection() { offset
 
 C = paper + [fit, fit];                 // the slot
 O = C + 2 * [wall, wall];               // outside of the tray
-H = floor_t + gap + lip_t;
+H = floor_t + gap + groove + lip_t;
 
 /** The paper card in the slot, in tray coordinates. */
 module in_slot() translate([wall + fit / 2, wall + fit / 2]) children();
 
 module tray() difference() {
   linear_extrude(H) rounded(O, corner_r);
-  // the slot, open at the top edge
-  translate([wall, wall, floor_t]) cube([C.x, O.y, gap]);
+  // the slot, open at the top edge, with the grooves' ceilings sloping up at 45 degrees to the window
+  hull() {
+    translate([wall, wall, floor_t]) cube([C.x, O.y, gap]);
+    translate([wall + groove, wall + groove, floor_t + gap + groove]) cube([C.x - 2 * groove, O.y, 0.01]);
+  }
   // the window, open at the top edge as well: the whole card shows, and a finger pushes it out
-  translate([wall + lip, wall + lip, floor_t + gap - 0.01]) linear_extrude(lip_t + 1) rounded([C.x - 2 * lip, O.y], 1);
+  translate([wall + groove, wall + groove, floor_t + gap - 0.01]) linear_extrude(groove + lip_t + 1) square([C.x - 2 * groove, O.y]);
   // a chamfer that leads the card in
   translate([wall, O.y, floor_t + gap / 2]) rotate([45, 0, 0]) translate([0, -1, -1]) cube([C.x, 2, 2]);
 }
