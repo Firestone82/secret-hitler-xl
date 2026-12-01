@@ -31,7 +31,7 @@ def back_name(cid: str, info: dict) -> str:
 
 
 def main() -> None:
-    cards = json.loads((ROOT / 'public/data/cards.json').read_text())
+    cards = json.loads((ROOT / 'public/data/cards.json').read_text(encoding='utf-8'))
     only = set(sys.argv[1:])
     done_backs: set = set()
     for cid, info in cards.items():
@@ -58,8 +58,11 @@ def render(pdf: Path, page: int, size: tuple, name: str) -> None:
         im = Image.open(f'{tmp}/p.png').convert('RGB')
     sx, sy = im.width / (w + 2 * BLEED), im.height / (h + 2 * BLEED)
     im = im.crop((round(BLEED * sx), round(BLEED * sy), round((BLEED + w) * sx), round((BLEED + h) * sy)))
-    save(sharpen(im.resize((round(w * FULL), round(h * FULL)), Image.LANCZOS)), CARDS / f'{name}.jpg', 86)
-    save(sharpen(im.resize((round(w * THUMB), round(h * THUMB)), Image.LANCZOS), 0.6), CARDS / 'thumb' / f'{name}.jpg', 82)
+    board_front = name.startswith('boards/') and page == 1
+    save(sharpen(im.resize((round(w * FULL), round(h * FULL)), Image.LANCZOS)),
+         CARDS / f'{name}.jpg', 90 if board_front else 86, board_front)
+    save(sharpen(im.resize((round(w * THUMB), round(h * THUMB)), Image.LANCZOS), 0.6),
+         CARDS / 'thumb' / f'{name}.jpg', 86 if board_front else 82, board_front)
 
 
 def sharpen(im: Image.Image, amount: float = 1.0) -> Image.Image:
@@ -67,9 +70,11 @@ def sharpen(im: Image.Image, amount: float = 1.0) -> Image.Image:
     return im.filter(ImageFilter.UnsharpMask(radius=1.0, percent=round(70 * amount), threshold=2))
 
 
-def save(im: Image.Image, path: Path, quality: int) -> None:
+def save(im: Image.Image, path: Path, quality: int, preserve_color_edges: bool) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    im.save(path, quality=quality, optimize=True, progressive=True)
+    # Keep full chroma resolution for small board lettering and icons on saturated backgrounds.
+    im.save(path, quality=quality, optimize=True, progressive=True,
+            subsampling=0 if preserve_color_edges else -1)
 
 
 if __name__ == '__main__':
