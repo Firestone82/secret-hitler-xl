@@ -105,7 +105,7 @@ const MODELS = 'https://github.com/Firestone82/secret-hitler-xl/tree/master/mode
           <h3>Printing</h3>
           <ul>
             <li><b>PLA or PETG</b>, 0.2 mm layers, 15 % infill, 3 perimeters.</li>
-            <li><b>No supports.</b> Every part is laid out the way it prints: frames floor down, placards and printed piles face down.</li>
+            <li><b>No supports.</b> Every part is laid out the way it prints: frames floor down, placards and printed piles face down. Leave supports off in the slicer: nothing overhangs more than 45°, apart from short bridges.</li>
             <li><b>Two colours</b> with the 3MF files, or a filament change at 6.6 mm on the frames and after the first 0.6 mm on the placards and printed piles.</li>
             <li>About 170 g of filament for a board frame, 30 g for a placard, 10 g for a printed pile and 8 g for a slide-in frame.</li>
             <li>The filaments on each download are suggestions from the Bambu Lab range. Any PLA in a close colour works.</li>
@@ -244,7 +244,7 @@ export class Printing3dPage {
       img: '3d/render/pile-printed.jpg', file: 'secret-hitler-xl-3d-piles-printed.zip', accent: 'var(--lib)',
       projects: [{ label: 'both piles', file: 'piles-printed.3mf' }],
       filaments: [{ part: 'Draw pile', ...TURQUOISE }, { part: 'Discard pile', ...MANDARIN }, { part: 'Art and label', ...IVORY }] },
-    { name: 'Draw and discard piles, slide-in', text: 'Thin frames for the paper pile cards: the card slides in from the top, a slim lip holds its edges, and the policy deck lies on the card.',
+    { name: 'Draw and discard piles, slide-in', text: 'Thin frames for the paper pile cards: the card slides in from the top, grooves in the walls hold its edges, and the policy deck lies on the card.',
       img: '3d/render/pile-slide-in.jpg', file: 'secret-hitler-xl-3d-piles-slide-in.zip', accent: 'var(--orange)',
       projects: [{ label: 'both frames', file: 'piles-slide-in.3mf' }],
       filaments: [{ part: 'Draw frame', ...TURQUOISE }, { part: 'Discard frame', ...MANDARIN }] },
