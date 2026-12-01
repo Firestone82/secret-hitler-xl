@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CARDS = ROOT / 'public/cards'
 FULL, THUMB = 12, 5      # pixels per mm
 BLEED = 3.0              # mm, as every piece file
+SHARED_BACKS = {'backs/role', 'backs/membership', 'backs/policy', 'backs/ballot', 'briefing/back'}
 
 
 def back_name(cid: str, info: dict) -> str:
@@ -58,11 +59,11 @@ def render(pdf: Path, page: int, size: tuple, name: str) -> None:
         im = Image.open(f'{tmp}/p.png').convert('RGB')
     sx, sy = im.width / (w + 2 * BLEED), im.height / (h + 2 * BLEED)
     im = im.crop((round(BLEED * sx), round(BLEED * sy), round((BLEED + w) * sx), round((BLEED + h) * sy)))
-    board_front = name.startswith('boards/') and page == 1
+    sharp_preview = (page == 1 and name.startswith('boards/')) or name.startswith('piles/') or name in SHARED_BACKS
     save(sharpen(im.resize((round(w * FULL), round(h * FULL)), Image.LANCZOS)),
-         CARDS / f'{name}.jpg', 90 if board_front else 86, board_front)
+         CARDS / f'{name}.jpg', 90 if sharp_preview else 86, sharp_preview)
     save(sharpen(im.resize((round(w * THUMB), round(h * THUMB)), Image.LANCZOS), 0.6),
-         CARDS / 'thumb' / f'{name}.jpg', 86 if board_front else 82, board_front)
+         CARDS / 'thumb' / f'{name}.jpg', 86 if sharp_preview else 82, sharp_preview)
 
 
 def sharpen(im: Image.Image, amount: float = 1.0) -> Image.Image:
